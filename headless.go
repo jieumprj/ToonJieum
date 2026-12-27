@@ -43,7 +43,7 @@ func (a *headless) handler() http.Handler {
 			http.ServeFile(w, r, filepath.Join(a.dir, name+".png"))
 			return
 		}
-		if r.Method != "POST" || r.Header.Get("X-Cutnote") != a.token || r.Header.Get("Origin") != "http://"+a.host {
+		if r.Method != "POST" || r.Header.Get("X-ToonJieum") != a.token || r.Header.Get("Origin") != "http://"+a.host {
 			http.Error(w, "Forbidden", 403)
 			return
 		}

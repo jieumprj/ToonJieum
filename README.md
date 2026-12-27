@@ -1,13 +1,13 @@
-# 컷노트 3.0.0
+# 툰지음 (ToonJieum) 3.0.1
 
 Wails와 Microsoft WebView2로 기존 화면을 표시하는 Windows 데스크톱 앱입니다. [사용 안내](GUIDE.txt) · [작업실](dist/DesktopPreview.png) · [로그인 화면](dist/DesktopLogin.png)
 
 ## 실행
 
-- 일반 PC용은 `dist/Cutnote-3.0.0-Windows-x64.zip`, ARM 기반 PC용은 `dist/Cutnote-3.0.0-Windows-arm64.zip`입니다. 모든 파일을 같은 폴더에 풀고 Cutnote.exe를 실행합니다.
+- 일반 PC용은 `dist/ToonJieum-3.0.1-Windows-x64.zip`, ARM 기반 PC용은 `dist/ToonJieum-3.0.1-Windows-arm64.zip`입니다. 모든 파일을 같은 폴더에 풀고 ToonJieum.exe를 실행합니다.
 - 이전 버전은 종료한 후 새 폴더에 배포본 전체를 풀어 사용합니다. 앱은 자체 창에서 실행되며 외부 브라우저를 실행하지 않습니다. [WebView2 런타임](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution)이 필요하며, 설치나 업데이트가 필요한 경우 동의 후 설치를 진행합니다.
 - 새로 로그인할 때는 휴대폰이나 PC에서 표시된 OpenAI 주소를 직접 열어 기기 코드를 입력하세요. 기기 인증이 제한된 경우 ‘이 PC에서 인증할 주소 받기’로 같은 PC에서 직접 인증할 수 있습니다. [Codex 관리형 로그인](https://developers.openai.com/codex/app-server/)을 사용하며 계정의 사용량과 권한이 적용됩니다.
-- 기존 작품은 %APPDATA%\Cutnote에 그대로 보관합니다. 인증과 Codex 생성 파일은 별도의 %LOCALAPPDATA%\Cutnote\codex 아래에 있습니다. 이 폴더에는 민감한 인증 정보가 있으므로 외부에 공유하지 마세요.
+- 첫 실행 때 기존 작품과 계정 폴더의 이름을 각각 `ToonJieum`으로 변경합니다. 대상 폴더가 이미 있으면 그 폴더를 사용하며 두 폴더를 자동으로 합치거나 덮어쓰지 않습니다. 사용자 지정 작업실 이름은 유지됩니다. 작품 저장 위치는 `%APPDATA%\ToonJieum`입니다. 인증과 Codex 생성 파일은 별도의 %LOCALAPPDATA%\ToonJieum\codex 아래에 있습니다. 이 폴더에는 민감한 인증 정보가 있으므로 외부에 공유하지 마세요.
 - 그림 생성이 지원되지 않으면 컷 편집에서 ‘그림 요청문 복사’와 ‘그림 가져오기’를 쓸 수 있습니다. 기본 연습 모드는 오프라인에서 동작합니다.
 
 ## 웹툰 다운로드
@@ -16,7 +16,7 @@ Wails와 Microsoft WebView2로 기존 화면을 표시하는 Windows 데스크�
 
 ## 작업실 이름
 
-오른쪽 상단의 ‘이름 변경’(작은 창에서는 연필 아이콘) 또는 왼쪽 상단의 이름을 클릭하세요. 변경한 이름은 이 PC의 모든 작품에서 상단과 창 제목에 표시됩니다. ‘기본 이름으로’를 누른 뒤 저장하면 ‘컷노트’로 돌아갑니다.
+오른쪽 상단의 ‘이름 변경’(작은 창에서는 연필 아이콘) 또는 왼쪽 상단의 이름을 클릭하세요. 변경한 이름은 이 PC의 모든 작품에서 상단과 창 제목에 표시됩니다. ‘기본 이름으로’를 누른 뒤 저장하면 ‘툰지음’으로 돌아갑니다.
 
 ## 내 인물
 
@@ -47,7 +47,7 @@ Wails와 Microsoft WebView2로 기존 화면을 표시하는 Windows 데스크�
 ## 구조
 
 - desktop_windows.go에서 Wails 창, 중복 실행 방지, WebView2 프로필 및 Windows 파일 저장 대화상자를 구성합니다. 외부 브라우저를 실행하거나 작업실용 포트를 열지 않습니다.
-- desktop.go와 web/desktop.js에서 앱 내부 통신, 중단, 로그인 안내, 종료 시 저장을 처리합니다. main.go는 공통 기능을 처리하고 인물과 작품 이미지는 앱 내부에서 확인한 ID로만 읽습니다. 화면용 캐시는 %LOCALAPPDATA%\Cutnote\WebView2에 저장합니다.
+- desktop.go와 web/desktop.js에서 앱 내부 통신, 중단, 로그인 안내, 종료 시 저장을 처리합니다. main.go는 공통 기능을 처리하고 인물과 작품 이미지는 앱 내부에서 확인한 ID로만 읽습니다. 화면용 캐시는 %LOCALAPPDATA%\ToonJieum\WebView2에 저장합니다.
 - Windows 앱 구성 요소의 라이선스는 [Desktop-LICENSES.txt](third_party/Desktop-LICENSES.txt)를 참고하세요.
 - codex.go는 [공식 Codex app-server](https://developers.openai.com/codex/app-server)의 관리형 ChatGPT 로그인을 사용합니다. 로컬 개인 사용을 위한 구성입니다. 인증 과정은 Codex가 담당하며 앱은 표준 입출력으로 로그인 시작, 현재 계정 유형 확인, 로그아웃, 작업 시작과 결과 수신을 처리합니다. 기존 Codex의 로그인이나 설정을 공유하지 않습니다.
 - 작업마다 ChatGPT 유형을 다시 확인하고 임시 읽기 전용 스레드를 엽니다. 셸, 웹 검색, 플러그인, 하위 에이전트를 끄고 서버에서 도구 실행을 요청하면 거절합니다. ai.go의 별도 콘티 및 코칭 지시문과 JSON 스키마를 사용합니다. 작화를 시작하기 전에 codex-code-mode-host 실행 파일을 검사합니다. 작화 작업은 내장 이미지 생성 도구를 요청하고 imageGeneration 이벤트의 PNG 또는 Codex 전용 생성 폴더에 저장된 PNG를 읽습니다.
@@ -57,6 +57,6 @@ Wails와 Microsoft WebView2로 기존 화면을 표시하는 Windows 데스크�
 ## 빌드와 테스트
 
 - Go 1.26 이상, POSIX 셸, curl, shasum, tar, zip이 있는 환경에서 `./build.sh`를 실행합니다. 이 스크립트는 테스트와 정적 검사를 실행하고 공식 npm 패키지 @openai/codex 0.180.0의 Windows용 아카이브를 SHA-256으로 검증한 뒤 Windows GUI 실행 파일과 필수 런타임을 압축합니다. 별도 Node.js 설치가 필요 없습니다.
-- 오프라인 빌드는 먼저 `go mod download`로 Go 모듈을 준비하고 CUTNOTE_CACHE 아래에 win32-x64.tgz 및 win32-arm64.tgz를 준비합니다. rsrc_windows_*.syso는 go-winres v0.3.3으로 만든 Windows 아이콘, 제품 정보 및 매니페스트입니다.
+- 오프라인 빌드는 먼저 `go mod download`로 Go 모듈을 준비하고 TOONJIEUM_CACHE 아래에 win32-x64.tgz 및 win32-arm64.tgz를 준비합니다. rsrc_windows_*.syso는 go-winres v0.3.3으로 만든 Windows 아이콘, 제품 정보 및 매니페스트입니다.
 - `go test ./...`는 로컬 저장, 세션 보호, 생성 이벤트, 이미지 허용 경로와 키 환경 변수 제외를 테스트합니다. TEST_CODEX에 동일 버전의 로컬 Codex 실행 파일 절대 경로를 지정하면 빈 임시 프로필에서 로그인 시작과 취소, 텍스트와 이미지 작업용 스레드 생성을 확인합니다. 같은 버전의 codex-code-mode-host를 실행해 로컬 모의 서버에서 받은 PNG와 원본도 비교합니다. 실제 로그인이나 외부 모델 호출은 수행하지 않습니다.
-- 개발 중에는 실행 파일과 같은 위치에 runtime/bin 아래에 같은 버전의 codex와 codex-code-mode-host(Windows는 각각 .exe)를 둡니다. CUTNOTE_DIR로 작품 저장 폴더를 지정할 수 있습니다. 비 Windows 환경에서만 CUTNOTE_HEADLESS=1로 자동화 테스트용 임시 웹 서버를 열 수 있습니다. 테스트 URL을 공유하지 마세요. Windows 배포본은 이 경로를 사용하지 않습니다.
+- 개발 중에는 실행 파일과 같은 위치에 runtime/bin 아래에 같은 버전의 codex와 codex-code-mode-host(Windows는 각각 .exe)를 둡니다. TOONJIEUM_DIR로 작품 저장 폴더를 지정할 수 있습니다. 비 Windows 환경에서만 TOONJIEUM_HEADLESS=1로 자동화 테스트용 임시 웹 서버를 열 수 있습니다. 테스트 URL을 공유하지 마세요. Windows 배포본은 이 경로를 사용하지 않습니다.

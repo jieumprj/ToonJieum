@@ -3,7 +3,7 @@ set -eu
 go test ./...
 go vet ./...
 go mod verify
-cache="${CUTNOTE_CACHE:-${TMPDIR:-/tmp}/cutnote-codex-0.180.0}"
+cache="${TOONJIEUM_CACHE:-${TMPDIR:-/tmp}/toonjieum-codex-0.180.0}"
 mkdir -p "$cache"
 
 build_windows() {
@@ -22,15 +22,15 @@ build_windows() {
     "$prefix/codex-resources/codex-command-runner.exe" "$prefix/codex-resources/codex-windows-sandbox-setup.exe"
   cp third_party/Codex-*.txt "$runtime/"
   CGO_ENABLED=0 GOOS=windows GOARCH="$1" go vet -tags "desktop,production" ./...
-  CGO_ENABLED=0 GOOS=windows GOARCH="$1" go build -tags "desktop,production" -trimpath -ldflags="-s -w -H=windowsgui" -o "$folder/Cutnote.exe" .
+  CGO_ENABLED=0 GOOS=windows GOARCH="$1" go build -tags "desktop,production" -trimpath -ldflags="-s -w -H=windowsgui" -o "$folder/ToonJieum.exe" .
   cp GUIDE.txt web/OFL.txt third_party/Desktop-LICENSES.txt "$folder/"
   test -s "$runtime/bin/codex-code-mode-host.exe"
-  archive="Cutnote-3.0.0-Windows-$2.zip"
+  archive="ToonJieum-3.0.1-Windows-$2.zip"
   tmp="../.$$.tmp-$2.zip"
-  (cd "$folder" && zip -q -X -MM "$tmp" Cutnote.exe GUIDE.txt OFL.txt Desktop-LICENSES.txt runtime/bin/codex.exe \
+  (cd "$folder" && zip -q -X -MM "$tmp" ToonJieum.exe GUIDE.txt OFL.txt Desktop-LICENSES.txt runtime/bin/codex.exe \
     runtime/bin/codex-code-mode-host.exe runtime/codex-package.json runtime/Codex-*.txt runtime/codex-resources/*.exe)
   mv "$folder/$tmp" "dist/$archive"
-  ln -f "dist/$archive" "dist/Cutnote-Windows-$2.zip"
+  ln -f "dist/$archive" "dist/ToonJieum-Windows-$2.zip"
 }
 build_windows amd64 x64 a268036769577a16341c3adfa83671ad659d18e955f8293ef803ef8ada7774ed x86_64
 build_windows arm64 arm64 5447ce51ce4c8609e9f662850a57fa13b692d265857ff82937a1d46d490068c7 aarch64

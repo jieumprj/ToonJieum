@@ -127,7 +127,7 @@ func TestSessionAndLibrary(t *testing.T) {
 	request := func(path, token, data string) *httptest.ResponseRecorder {
 		r := httptest.NewRequest("POST", "http://"+a.host+"/api/"+path, strings.NewReader(data))
 		r.Header.Set("Origin", "http://"+a.host)
-		r.Header.Set("X-Cutnote", token)
+		r.Header.Set("X-ToonJieum", token)
 		w := httptest.NewRecorder()
 		a.handler().ServeHTTP(w, r)
 		return w

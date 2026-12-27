@@ -38,9 +38,9 @@ const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (k) => '&#' + k.charCodeA
 const clip = (t, n) => (t.length > n ? t.slice(0, n - 1) + '…' : t);
 const now = () => Date.now(),
   date = (t) => new Date(t).toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' });
-const token = desktop ? '' : location.hash.slice(1) || sessionStorage.cutnote;
+const token = desktop ? '' : location.hash.slice(1) || sessionStorage.toonjieum;
 if (!desktop && token) {
-  sessionStorage.cutnote = token;
+  sessionStorage.toonjieum = token;
   history.replaceState(null, '', '/');
 }
 let db,
@@ -95,20 +95,20 @@ function error(e) {
 }
 async function api(path, data = {}, signal) {
   if (desktop) return desktopRequest(path, data, signal);
-  if (!token) throw Error('화면을 연결하지 못했어요. Cutnote.exe를 다시 실행해 주세요.');
+  if (!token) throw Error('화면을 연결하지 못했어요. ToonJieum.exe를 다시 실행해 주세요.');
   let res;
   try {
     res = await fetch('/api/' + path, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Cutnote': token },
+      headers: { 'Content-Type': 'application/json', 'X-ToonJieum': token },
       body: JSON.stringify(data),
       signal,
     });
   } catch (e) {
     if (e.name === 'AbortError') throw e;
-    throw Error('프로그램 연결이 끊겼어요. 글을 복사한 후 컷노트를 다시 실행해 주세요.');
+    throw Error('프로그램 연결이 끊겼어요. 글을 복사한 후 툰지음을 다시 실행해 주세요.');
   }
-  if (res.status === 403) throw Error('새로 실행한 컷노트 창에서 작업해 주세요.');
+  if (res.status === 403) throw Error('새로 실행한 툰지음 창에서 작업해 주세요.');
   const val = await res.json();
   if (!res.ok) throw Error(val.error || '요청 실패');
   return val;
@@ -148,7 +148,7 @@ window.addEventListener('pagehide', () => {
   if (!desktop && db && pendingSave)
     fetch('/api/save', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Cutnote': token },
+      headers: { 'Content-Type': 'application/json', 'X-ToonJieum': token },
       body: JSON.stringify({ data: db }),
       keepalive: true,
     }).catch(() => {});
@@ -599,7 +599,7 @@ function settings(resume) {
       (connected
         ? 'ChatGPT에 연결됐어요.' + (planName ? ' · ' + esc(planName) : '')
         : '내 ChatGPT 계정으로 콘티와 그림을 만들고 코칭을 받아 보세요.') +
-      '</span></div><br><p>컷노트 전용 Codex가 계정 연결을 관리해요. AI 작업에 필요한 원고, 콘티, 스타일, 인물 설정 또는 참고 이미지를 OpenAI에 보냅니다.</p><p>계정의 Codex 사용 한도와 크레딧이 적용돼요. 계정에 따라 그림 생성이 제한될 수 있어요.</p>' +
+      '</span></div><br><p>툰지음 전용 Codex가 계정 연결을 관리해요. AI 작업에 필요한 원고, 콘티, 스타일, 인물 설정 또는 참고 이미지를 OpenAI에 보냅니다.</p><p>계정의 Codex 사용 한도와 크레딧이 적용돼요. 계정에 따라 그림 생성이 제한될 수 있어요.</p>' +
       (connected
         ? '<p>로그아웃해도 이 PC에 저장한 작품은 유지돼요.</p><div class="actions"><button id="logout" class="outlined">로그아웃</button><button class="primary" id="ok">확인</button></div>'
         : '<p>휴대폰이나 PC에서 기기 코드로 인증할 수 있어요. 공용 PC에서는 사용 후 로그아웃해 주세요.</p><br><button id="login" class="dark full">ChatGPT로 로그인 ' +
@@ -611,7 +611,7 @@ function settings(resume) {
     $('logout').onclick = () =>
       task('로그아웃 중…', async (signal) => {
         setAccount(await api('logout', {}, signal));
-        toast('컷노트에서 로그아웃했어요.');
+        toast('툰지음에서 로그아웃했어요.');
       });
   } else {
     const login = (method) =>
@@ -1069,7 +1069,7 @@ function zoom() {
 }
 async function download(blob, extension, title = w.title) {
   const a = document.createElement('a');
-  a.download = (title.trim().replace(/[\\/:*?"<>|]/g, '_') || '컷노트') + '.' + extension;
+  a.download = (title.trim().replace(/[\\/:*?"<>|]/g, '_') || '툰지음') + '.' + extension;
   if (desktop) return desktopExport(blob, a.download);
   a.href = URL.createObjectURL(blob);
   a.click();

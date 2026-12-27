@@ -29,10 +29,9 @@ func executableName(name string) string {
 	}
 	return name
 }
-func localClient() client {
-	dir, _ := os.UserCacheDir()
+func localClient(dir string) client {
 	exe, _ := os.Executable()
-	return client{filepath.Join(dir, "Cutnote", "codex"), filepath.Join(filepath.Dir(exe), "runtime", "bin", executableName("codex"))}
+	return client{filepath.Join(dir, "codex"), filepath.Join(filepath.Dir(exe), "runtime", "bin", executableName("codex"))}
 }
 
 type account struct {
@@ -53,8 +52,8 @@ type session struct {
 	onEvent func(string, json.RawMessage) error
 }
 
-var loginRequired = errors.New("컷노트에서 ChatGPT로 로그인해 주세요. 연결이 만료됐다면 로그아웃 후 다시 로그인해 주세요.")
-var hostUnavailable = errors.New("작화 도구를 실행할 수 없어요. 최신 컷노트 ZIP 전체를 새 폴더에 풀고 runtime\\bin\\codex-code-mode-host.exe가 있는지 확인해 주세요.")
+var loginRequired = errors.New("툰지음에서 ChatGPT로 로그인해 주세요. 연결이 만료됐다면 로그아웃 후 다시 로그인해 주세요.")
+var hostUnavailable = errors.New("작화 도구를 실행할 수 없어요. 최신 툰지음 ZIP 전체를 새 폴더에 풀고 runtime\\bin\\codex-code-mode-host.exe가 있는지 확인해 주세요.")
 var imageMissing = errors.New("Codex가 그림 없이 응답을 마쳤어요. 이 컷을 다시 그리거나 ‘그림 가져오기’를 이용해 주세요.")
 var imageFailed = errors.New("Codex의 이미지 생성 작업이 실패했어요. 잠시 후 이 컷을 다시 그려 주세요.")
 var imageUnreadable = errors.New("완성된 그림 파일을 읽을 수 없어요. 저장 공간과 파일 접근 권한을 확인한 뒤 이 컷을 다시 그려 주세요.")
@@ -66,7 +65,7 @@ func cleanEnv(home string) []string {
 	for _, entry := range os.Environ() {
 		k, _, _ := strings.Cut(entry, "=")
 		k = strings.ToUpper(k)
-		if !strings.HasPrefix(k, "OPENAI_") && !strings.HasPrefix(k, "CODEX_") && !strings.HasPrefix(k, "CHATGPT_") && !strings.HasPrefix(k, "CUTNOTE_") {
+		if !strings.HasPrefix(k, "OPENAI_") && !strings.HasPrefix(k, "CODEX_") && !strings.HasPrefix(k, "CHATGPT_") && !strings.HasPrefix(k, "TOONJIEUM_") {
 			env = append(env, entry)
 		}
 	}
@@ -74,11 +73,11 @@ func cleanEnv(home string) []string {
 }
 func (c client) open(ctx context.Context) (*session, error) {
 	if c.home == "" || !filepath.IsAbs(c.home) || !filepath.IsAbs(c.binary) {
-		return nil, errors.New("컷노트의 실행 폴더를 찾을 수 없어요.")
+		return nil, errors.New("툰지음의 실행 폴더를 찾을 수 없어요.")
 	}
 	work := filepath.Join(c.home, "empty")
 	if os.MkdirAll(work, 0700) != nil {
-		return nil, errors.New("이 PC에 컷노트 전용 로그인 폴더를 만들 수 없어요.")
+		return nil, errors.New("이 PC에 툰지음 전용 로그인 폴더를 만들 수 없어요.")
 	}
 	args := []string{"app-server", "--listen", "stdio://", "--forced-login-method", "chatgpt", "-c", `web_search="disabled"`, "-c", `cli_auth_credentials_store="file"`}
 	// Some models invoke even built-in image generation through Code Mode.
@@ -103,7 +102,7 @@ func (c client) open(ctx context.Context) (*session, error) {
 	}
 	s := &session{cmd: cmd, in: in, send: json.NewEncoder(in), scan: bufio.NewScanner(out)}
 	s.scan.Buffer(make([]byte, 8192), 64<<20)
-	init := M{"clientInfo": M{"name": "cutnote", "title": "Cutnote", "version": "3.0.0"}, "capabilities": M{"experimentalApi": false}}
+	init := M{"clientInfo": M{"name": "toonjieum", "title": "ToonJieum", "version": "3.0.1"}, "capabilities": M{"experimentalApi": false}}
 	if err := s.call("initialize", init, nil); err != nil {
 		s.close()
 		return nil, err
@@ -143,7 +142,7 @@ func (s *session) next() (packet, error) {
 	}
 	if p.Method != "" {
 		if len(p.ID) != 0 {
-			// Cutnote doesn't accept commands, permission grants or custom tools.
+			// ToonJieum doesn't accept commands, permission grants or custom tools.
 			if s.send.Encode(M{"id": p.ID, "error": M{"code": -32601, "message": "Not supported"}}) != nil {
 				return p, disconnected
 			}

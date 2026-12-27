@@ -1,4 +1,4 @@
-module cutnote
+module toonjieum
 
 go 1.26.0
 

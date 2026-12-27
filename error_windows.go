@@ -8,7 +8,7 @@ import (
 
 func showError(message string) {
 	body, _ := syscall.UTF16PtrFromString(message)
-	title, _ := syscall.UTF16PtrFromString("컷노트")
+	title, _ := syscall.UTF16PtrFromString("툰지음")
 	syscall.NewLazyDLL("user32.dll").NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(body)), uintptr(unsafe.Pointer(title)), 0x30)
 }
 

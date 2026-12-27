@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -100,7 +101,7 @@ func (a *app) execute(parent context.Context, path string, body io.Reader, login
 		if err != nil && !os.IsNotExist(err) || len(data) > 0 && !json.Valid(data) {
 			return nil, errors.New("작품 파일을 읽지 못했어요. library.json을 확인해 주세요.")
 		}
-		return M{"data": json.RawMessage(data)}, nil
+		return M{"data": updatedWorkspaceName(data)}, nil
 	case "/api/import":
 		a.guard.Unlock()
 		if len(in.Image) > 8<<20 {
@@ -158,18 +159,32 @@ func (a *app) storeImage(data []byte) (string, error) {
 	return name, nil
 }
 func run() error {
-	base, err := os.UserConfigDir()
+	dir := os.Getenv("TOONJIEUM_DIR")
+	if dir == "" {
+		base, err := os.UserConfigDir()
+		if err != nil {
+			return err
+		}
+		if runtime.GOOS == "windows" {
+			if err = upgradeFolder(base, "library.json"); err != nil {
+				return err
+			}
+		}
+		dir = filepath.Join(base, appFolder)
+	}
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		return err
+	}
+	cache, err := os.UserCacheDir()
 	if err != nil {
 		return err
 	}
-	dir := filepath.Join(base, "Cutnote")
-	if override := os.Getenv("CUTNOTE_DIR"); override != "" {
-		dir = override
+	if runtime.GOOS == "windows" {
+		if err = upgradeFolder(cache, "codex", "WebView2"); err != nil {
+			return err
+		}
 	}
-	if err = os.MkdirAll(dir, 0700); err != nil {
-		return err
-	}
-	return runDesktop(&app{dir: dir, provider: localClient()})
+	return runDesktop(&app{dir: dir, provider: localClient(filepath.Join(cache, appFolder))})
 }
 func main() {
 	if err := run(); err != nil {

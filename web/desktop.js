@@ -65,14 +65,14 @@ function displayLogin({ url, code }) {
 }
 
 function connectDesktop() {
-  window.runtime.EventsOn('cutnote:login', displayLogin);
+  window.runtime.EventsOn('toonjieum:login', displayLogin);
   let closing = false;
-  window.runtime.EventsOn('cutnote:closing', async () => {
+  window.runtime.EventsOn('toonjieum:closing', async () => {
     if (closing) return;
     closing = true;
     try {
       if (controller) {
-        if (!confirm('진행 중인 작업을 중단하고 컷노트를 닫을까요?')) return;
+        if (!confirm('진행 중인 작업을 중단하고 툰지음을 닫을까요?')) return;
         controller.abort();
       }
       // Drain any pending autosave before letting the native window close.

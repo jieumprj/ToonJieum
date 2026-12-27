@@ -16,7 +16,7 @@ func showError(message string)  { log.Fatal(message) }
 func hideConsole(cmd *exec.Cmd) {}
 
 func runDesktop(a *app) error {
-	if os.Getenv("CUTNOTE_HEADLESS") != "1" {
+	if os.Getenv("TOONJIEUM_HEADLESS") != "1" {
 		return fmt.Errorf("Windows용 앱입니다.")
 	}
 	l, err := net.Listen("tcp4", "127.0.0.1:0")

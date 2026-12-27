@@ -29,7 +29,7 @@ func runDesktop(a *app) error {
 	// OnStartup runs in its own goroutine. Publish the runtime context once.
 	started := make(chan struct{})
 	var ctx context.Context
-	d.onLogin = func(c loginChallenge) { <-started; runtime.EventsEmit(ctx, "cutnote:login", c) }
+	d.onLogin = func(c loginChallenge) { <-started; runtime.EventsEmit(ctx, "toonjieum:login", c) }
 	d.quit = func() { <-started; stop(); runtime.Quit(ctx) }
 	d.chooseFile = func(name, ext string) (string, error) {
 		<-started
@@ -42,14 +42,14 @@ func runDesktop(a *app) error {
 		})
 	}
 	messages := windows.DefaultMessages()
-	messages.InstallationRequired = "컷노트 화면을 표시하려면 Microsoft WebView2가 필요해요. 확인을 누르면 인터넷을 통해 설치합니다."
+	messages.InstallationRequired = "툰지음 화면을 표시하려면 Microsoft WebView2가 필요해요. 확인을 누르면 인터넷을 통해 설치합니다."
 	messages.UpdateRequired = "Microsoft WebView2 업데이트가 필요해요. 확인을 누르면 업데이트합니다."
-	messages.MissingRequirements = "컷노트 · WebView2 설치"
-	messages.Webview2NotInstalled = "WebView2 설치 후 컷노트를 다시 실행해 주세요."
+	messages.MissingRequirements = "툰지음 · WebView2 설치"
+	messages.Webview2NotInstalled = "WebView2 설치 후 툰지음을 다시 실행해 주세요."
 	messages.FailedToInstall = "WebView2 설치에 실패했어요. 인터넷 연결과 설치 권한을 확인해 주세요."
-	messages.WebView2ProcessCrash = "화면 표시가 중단됐어요. 컷노트를 다시 실행해 주세요."
+	messages.WebView2ProcessCrash = "화면 표시가 중단됐어요. 툰지음을 다시 실행해 주세요."
 	return wails.Run(&options.App{
-		Title: "컷노트 · 시나리오 작업실", Width: 1480, Height: 960, MinWidth: 720, MinHeight: 540,
+		Title: "툰지음 · 시나리오 작업실", Width: 1480, Height: 960, MinWidth: 720, MinHeight: 540,
 		BackgroundColour: options.NewRGB(244, 245, 250),
 		AssetServer: &assetserver.Options{Assets: ui, Handler: http.HandlerFunc(a.artwork), Middleware: func(next http.Handler) http.Handler {
 			return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -65,7 +65,7 @@ func runDesktop(a *app) error {
 			if !d.ready.Load() || d.exiting.Load() {
 				return false
 			}
-			runtime.EventsEmit(c, "cutnote:closing")
+			runtime.EventsEmit(c, "toonjieum:closing")
 			return true
 		},
 		SingleInstanceLock: &options.SingleInstanceLock{
@@ -78,8 +78,8 @@ func runDesktop(a *app) error {
 		},
 		DragAndDrop: &options.DragAndDrop{DisableWebViewDrop: true},
 		Windows: &windows.Options{
-			WebviewUserDataPath: filepath.Join(cache, "Cutnote", "WebView2"),
-			WindowClassName:     "CutnoteDesktop", Theme: windows.Light,
+			WebviewUserDataPath: filepath.Join(cache, appFolder, "WebView2"),
+			WindowClassName:     "ToonJieumDesktop", Theme: windows.Light,
 			IsZoomControlEnabled: true, Messages: messages,
 		},
 	})
