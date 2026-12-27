@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>컷노트 · 시나리오 작업실</title>
+    <link rel="icon" href="/logo.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="art.js"></script>
+    <script defer src="bubble.js"></script>
+    <link rel="stylesheet" href="director.css" />
+    <script defer src="director.js"></script>
+    <link rel="stylesheet" href="people.css" />
+    <script defer src="people.js"></script>
+    <script defer src="desktop.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <button id="brand" class="brand" aria-haspopup="dialog">
+          <img src="logo.svg" alt="" /><span id="workspaceName">컷노트</span>
+        </button>
+        <nav>
+          <button id="studio" class="current"><i data-i="desk"></i>작업실</button
+          ><button id="library"><i data-i="folder"></i>내 작품</button>
+          <button id="people"><i data-i="people"></i>내 인물</button>
+        </nav>
+        <div class="spacer"></div>
+        <span id="saved"><i data-i="cloud"></i><span>자동 저장됨</span></span>
+        <button
+          id="renameWorkspace"
+          class="plain"
+          title="작업실 이름 변경"
+          aria-label="작업실 이름 변경"
+          aria-haspopup="dialog"
+        >
+          <i data-i="pen"></i><span>이름 변경</span>
+        </button>
+        <button id="settings" class="plain"><i data-i="user"></i>ChatGPT 로그인</button>
+        <button id="export" class="dark"><i data-i="download"></i>내보내기</button>
+      </div>
+    </header>
+    <main id="workspace">
+      <section class="card writer">
+        <div class="head">
+          <h2><i data-i="pen"></i>시나리오</h2>
+          <div class="spacer"></div>
+          <button id="new" class="small outlined"><i data-i="plus"></i>새 글</button>
+        </div>
+        <div class="paper">
+          <input
+            id="title"
+            maxlength="50"
+            aria-label="작품 제목"
+            placeholder="제목을 입력하세요"
+            autocomplete="off"
+          />
+          <textarea
+            id="story"
+            maxlength="5000"
+            aria-label="시나리오 본문"
+            placeholder="형식은 자유예요. 떠오르는 장면을 한 줄만 써 보세요.&#10;&#10;누가, 어디서, 무엇을 하고 있나요?&#10;그때 어떤 일이 생기나요?"
+            spellcheck="false"
+          ></textarea>
+          <div id="storyPeople" hidden aria-live="polite"></div>
+          <div class="paperfoot">
+            <button id="idea" class="link"><i data-i="dice"></i>글감 뽑기</button>
+            <div class="spacer"></div>
+            <span id="counter"></span>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="field">
+            <div class="row">
+              <h3>그림체</h3>
+              <button class="link" id="allStyles"></button>
+              <div class="spacer"></div>
+              <button id="director" class="link">
+                <i data-i="palette"></i>아트 디렉터<span id="adCount" hidden></span>
+              </button>
+            </div>
+            <div id="styles" class="styles"></div>
+          </div>
+          <div class="field">
+            <h3>컷 수</h3>
+            <div id="counts" class="counts"></div>
+          </div>
+          <button id="make" class="primary full"><i data-i="spark"></i>웹툰 만들기</button>
+        </div>
+      </section>
+      <section class="card reader">
+        <div class="head">
+          <h2><i data-i="comic"></i>웹툰 미리보기</h2>
+          <span class="tag" id="mode"></span>
+          <div class="spacer"></div>
+          <div class="switch">
+            <button id="grid" title="모아 보기" aria-label="모아 보기"><i data-i="grid"></i></button
+            ><button id="scroll" title="세로로 읽기" aria-label="세로로 읽기">
+              <i data-i="vertical"></i>
+            </button>
+          </div>
+          <button id="zoom" title="크게 보기" aria-label="크게 보기"><i data-i="expand"></i></button>
+        </div>
+        <div id="stale" hidden>글이나 설정이 바뀌었어요. 이전 결과를 보고 있습니다.</div>
+        <div id="pages"><div id="comic"></div></div>
+        <div class="readerfoot">
+          <span id="readerTip"></span>
+          <div class="spacer"></div>
+          <button class="link" id="editplan"><i data-i="film"></i>콘티 편집</button>
+          <button
+            id="downloadComic"
+            class="small primary"
+            title="현재 미리보기를 세로형 PNG로 다운로드"
+            disabled
+          >
+            <i data-i="download"></i>웹툰 다운로드
+          </button>
+        </div>
+      </section>
+      <section class="card teacher">
+        <div class="head">
+          <h2><i data-i="bulb"></i>시나리오 코치</h2>
+          <div class="spacer"></div>
+          <button id="review" title="현재 글 피드백 받기" aria-label="현재 글 피드백 받기">
+            <i data-i="refresh"></i>
+          </button>
+        </div>
+        <div id="lesson"></div>
+        <button class="outlined full" id="history"><i data-i="history"></i>수정 기록 보기</button>
+      </section>
+    </main>
+    <main id="shelf" hidden></main>
+    <main id="peoplePage" hidden>
+      <section class="card personShelf">
+        <div class="head">
+          <h2><i data-i="people"></i>내 인물</h2>
+          <span class="tag" id="peopleCount"></span>
+          <span class="spacer"></span>
+          <button id="personNew" class="small outlined"><i data-i="plus"></i>새 인물</button>
+        </div>
+        <div id="peopleList"></div>
+        <p class="muted" id="peopleHint">이 PC의 모든 작품에서 인물을 함께 쓸 수 있어요.</p>
+      </section>
+      <section class="card personBoard">
+        <div class="head">
+          <h2>인물 기준표</h2>
+          <span id="personState" class="tag"></span>
+          <span class="spacer"></span>
+          <button id="personUndo" class="small" hidden><i data-i="history"></i>이전 그림</button>
+          <button id="personDownload" aria-label="기준표 PNG 저장" title="기준표 PNG 저장">
+            <i data-i="download"></i>
+          </button>
+          <button id="personZoom" aria-label="크게 보기" title="크게 보기">
+            <i data-i="expand"></i>
+          </button>
+        </div>
+        <div class="personMat">
+          <div id="personSheet"></div>
+          <div class="viewNames"><span>정면</span><span>측면</span><span>후면</span></div>
+        </div>
+        <div class="personExample">
+          <h3><i data-i="pen"></i>시나리오에 등장시키기</h3>
+          <p id="personLine"></p>
+          <p class="muted" id="personHow"></p>
+        </div>
+      </section>
+      <section class="card personForm">
+        <div class="head">
+          <h2>인물 설정</h2>
+          <span class="spacer"></span>
+          <button id="personDelete" class="small danger">삭제</button>
+        </div>
+        <div class="personFields">
+          <label
+            >이름<input id="personName" maxlength="40" placeholder="예) 유나" autocomplete="off"
+          /></label>
+          <label>그림체<select id="personStyle"></select></label>
+        </div>
+        <label
+          >인물 설명<textarea
+            id="personDescription"
+            maxlength="1500"
+            rows="5"
+            placeholder="검은 단발머리에 둥근 안경을 쓴 스무 살 대학생. 노란 후드티에 청바지를 입고, 흰 운동화를 신었어."
+          ></textarea>
+        </label>
+        <div class="row">
+          <h3>참고 사진</h3>
+          <span class="muted">선택 사항</span><span class="spacer"></span
+          ><button id="personRemove" class="small danger">사진 제거</button>
+        </div>
+        <input id="personFile" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+        <button id="personUpload"></button>
+        <p id="photoInfo" class="muted"></p>
+        <div class="spacer"></div>
+        <p id="personValidation" role="status"></p>
+        <button id="personGenerate" class="primary full"></button>
+        <p class="muted personCost">그림을 만들 때 ChatGPT 계정의 Codex 사용량이 차감될 수 있어요.</p>
+      </section>
+    </main>
+    <dialog id="modal"><div id="modalBody"></div></dialog>
+    <div id="toast" role="status" hidden></div>
+    <div id="progress" hidden>
+      <div>
+        <span class="spin"></span>
+        <div>
+          <strong id="job"></strong>
+          <div id="loginChallenge" hidden></div>
+        </div>
+        <button id="stop" class="outlined small">중단</button>
+      </div>
+    </div>
+  </body>
+</html>

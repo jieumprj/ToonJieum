@@ -1,0 +1,40 @@
+# Build output. Keep only the screenshots linked from README.md.
+/dist/*
+!/dist/DesktopPreview.png
+!/dist/DesktopLogin.png
+!/dist/People.png
+!/dist/Bubble.png
+!/dist/Styles.png
+!/dist/Storyboard.png
+!/dist/Director.png
+!/dist/Retouch.png
+/cutnote
+*.exe
+*.test
+*.out
+*.zip
+*.tgz
+/node_modules/
+
+# Local work, generated images and account data
+/library.json
+/????????????????????????????????.png
+/new-*
+/runtime/
+/codex/
+/WebView2/
+auth.json
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.swp

@@ -1,0 +1,310 @@
+#peoplePage {
+  display: grid;
+  grid-template-columns: minmax(224px, 0.74fr) minmax(0, 2fr) minmax(330px, 1.08fr);
+  gap: clamp(12px, 1.4vw, 25px);
+  padding-block: clamp(16px, 2vw, 32px);
+}
+.personShelf .head {
+  gap: 6px;
+}
+#peopleList {
+  overflow: auto;
+  max-height: 65vh;
+  flex: 1;
+}
+#peopleList button {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 12px;
+  text-align: left;
+  margin-bottom: 6px;
+  padding: 10px;
+  font-size: 16px;
+}
+#peopleList button[aria-pressed='true'] {
+  background: var(--pale);
+  color: var(--brand);
+}
+#peopleList button > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.personThumb {
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 48px;
+  background: #f5f6fd;
+  color: #989fc8;
+  border-radius: 9px;
+}
+.personThumb img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  object-position: left top;
+  transform: scale(1.75);
+  transform-origin: top left;
+}
+#peopleList small,
+#personUpload small {
+  display: block;
+  margin-top: 4px;
+  font-weight: 450;
+  font-size: 12px;
+  color: var(--muted);
+}
+.peopleEmpty {
+  text-align: center;
+  padding: 55px 0;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.peopleEmpty svg {
+  width: 45px;
+  height: 45px;
+  margin: auto;
+  color: #acb3d6;
+  stroke-width: 1.35;
+}
+.peopleEmpty strong {
+  display: block;
+  color: #434964;
+  margin: 15px 0 5px;
+  font-size: 15px;
+}
+#peopleHint {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.personMat {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+#personSheet {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+#personSheet:has(img[src='turnaround.svg']) {
+  background: #f8f9ff;
+}
+#personSheet img,
+.personLarge img {
+  width: 100%;
+  display: block;
+  object-fit: contain;
+  max-height: max(50vh, 330px);
+}
+.personLarge img {
+  max-height: 68vh;
+}
+.viewNames {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  text-align: center;
+  font-size: 14px;
+  font-weight: 650;
+  border-top: 1px solid var(--line);
+  color: #59607c;
+  padding-block: 13px;
+}
+.viewNames span + span {
+  border-left: 1px solid var(--line);
+}
+.personExample {
+  margin-top: 24px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.personExample h3 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.personExample i,
+.personExample strong {
+  color: var(--brand);
+}
+#personLine {
+  margin-bottom: 4px;
+  font-size: 16px;
+}
+.personFields {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr 1fr;
+}
+.personForm label,
+.personForm h3 {
+  display: block;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 650;
+}
+.personForm input,
+.personForm textarea,
+.personForm select {
+  width: 100%;
+  display: block;
+  background: white;
+  border: 1px solid #dce0ef;
+  border-radius: 9px;
+  font-weight: 450;
+  font-size: 15px;
+  line-height: 1.6;
+  padding: 10px 12px;
+  resize: vertical;
+  margin: 8px 0 18px;
+  min-height: 46px;
+}
+.personForm textarea {
+  min-height: 92px;
+}
+.personForm .muted {
+  font-size: 13px;
+  line-height: 1.5;
+}
+#personUpload {
+  border: 1px dashed #bcc3e3;
+  color: var(--brand);
+  gap: 12px;
+  background: #f9faff;
+  padding: 14px;
+  margin: 9px 0;
+  text-align: left;
+}
+#personUpload:hover {
+  background: var(--pale);
+  border-color: var(--brand);
+}
+#personUpload img {
+  width: 62px;
+  height: 62px;
+  object-fit: contain;
+}
+#personUpload svg {
+  width: 24px;
+  height: 24px;
+}
+#personValidation {
+  color: #b43344;
+  font-size: 13px;
+  margin-top: 18px;
+}
+#personValidation:not(:empty) {
+  margin-bottom: 10px;
+}
+.personCost {
+  text-align: center;
+  margin-top: 10px;
+}
+#storyPeople {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 4px 0;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--muted);
+}
+#storyPeople button {
+  max-width: 140px;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: none;
+}
+@media (max-width: 1250px) {
+  #peoplePage {
+    grid-template-columns: 228px minmax(0, 1fr) 315px;
+  }
+  .personShelf {
+    padding-inline: 13px;
+  }
+  .personBoard .head {
+    gap: 3px;
+  }
+  .personBoard .head button {
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 1050px) {
+  #peoplePage {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+  .personShelf {
+    grid-column: 1/-1;
+  }
+  #peopleList {
+    display: flex;
+    flex: none;
+    gap: 8px;
+  }
+  #peopleList button {
+    width: auto;
+    max-width: 200px;
+    flex: none;
+  }
+  .peopleEmpty,
+  #peopleHint {
+    display: none;
+  }
+  .personShelf:has(.peopleEmpty) {
+    padding-bottom: 0;
+  }
+}
+@media (max-width: 770px) {
+  #peoplePage {
+    display: flex;
+    flex-direction: column;
+  }
+  .personForm textarea {
+    height: 105px;
+  }
+  .personBoard .head h2 {
+    font-size: 15px;
+  }
+  .personExample {
+    margin-top: 12px;
+  }
+  nav button {
+    padding-inline: 3px;
+  }
+}
+@media (max-height: 810px) and (min-width: 1051px) {
+  #peoplePage {
+    padding-block: 15px;
+  }
+  .personForm textarea {
+    height: 114px;
+  }
+  .personForm input,
+  .personForm select,
+  .personForm textarea {
+    margin-bottom: 12px;
+  }
+  .personExample {
+    margin-top: 15px;
+  }
+}
+
+#peopleList b {
+  font-weight: 650;
+}
+#personSheet img {
+  min-width: 0;
+}
