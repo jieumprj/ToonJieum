@@ -102,7 +102,7 @@ func (c client) open(ctx context.Context) (*session, error) {
 	}
 	s := &session{cmd: cmd, in: in, send: json.NewEncoder(in), scan: bufio.NewScanner(out)}
 	s.scan.Buffer(make([]byte, 8192), 64<<20)
-	init := M{"clientInfo": M{"name": "toonjieum", "title": "ToonJieum", "version": "3.0.1"}, "capabilities": M{"experimentalApi": false}}
+	init := M{"clientInfo": M{"name": "toonjieum", "title": "ToonJieum", "version": "3.0.2"}, "capabilities": M{"experimentalApi": false}}
 	if err := s.call("initialize", init, nil); err != nil {
 		s.close()
 		return nil, err

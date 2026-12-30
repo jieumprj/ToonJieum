@@ -31,6 +31,15 @@ func runDesktop(a *app) error {
 	var ctx context.Context
 	d.onLogin = func(c loginChallenge) { <-started; runtime.EventsEmit(ctx, "toonjieum:login", c) }
 	d.quit = func() { <-started; stop(); runtime.Quit(ctx) }
+	d.chooseImage = func() (string, error) {
+		<-started
+		return runtime.OpenFileDialog(ctx, runtime.OpenDialogOptions{
+			Title: "참고 사진 선택",
+			Filters: []runtime.FileFilter{
+				{DisplayName: "사진 (JPG, PNG, WebP)", Pattern: "*.jpg;*.jpeg;*.png;*.webp"},
+			},
+		})
+	}
 	d.chooseFile = func(name, ext string) (string, error) {
 		<-started
 		label := "PNG 이미지 (*.png)"

@@ -114,7 +114,22 @@ async function sourceID(index, signal) {
   if (hasImage(p.image)) return p.image;
   return importCanvas(await picture(w, index, false), signal);
 }
+function bindReferencePicker(button, inputID, select) {
+  if (desktop) {
+    $(button).onclick = () => select();
+    return;
+  }
+  // The non-Windows test host has no native file dialog.
+  const input = $(inputID);
+  $(button).onclick = () => input.click();
+  input.onchange = () => {
+    const file = input.files[0];
+    input.value = '';
+    if (file) select(file);
+  };
+}
 async function importReferenceFile(f, signal) {
+  if (desktop) return api('pickReference', {}, signal);
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(f.type) || f.size > 30000000)
     throw Error('30MB 이하 PNG, JPG 또는 WebP 파일을 골라 주세요.');
   const b = await createImageBitmap(f);
@@ -131,21 +146,20 @@ async function importReferenceFile(f, signal) {
   }
 }
 function filePicker(button, onUpload, resume) {
-  const input = $('artFile');
-  $(button).onclick = () => input.click();
-  input.onchange = () => {
-    const f = input.files[0];
-    if (!f) return;
+  bindReferencePicker(button, 'artFile', (f) => {
     artTask(
       '그림을 준비하고 있어요…',
       async (signal) => {
-        onUpload(await importReferenceFile(f, signal));
+        const ref = await importReferenceFile(f, signal);
+        signal.throwIfAborted();
+        if (!ref) return;
+        onUpload(ref);
         w.time = now();
       },
       resume,
       true,
     );
-  };
+  });
 }
 function director(tab = 'style', i = 0) {
   w.art ??= { look: {}, characters: [] };

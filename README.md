@@ -1,10 +1,10 @@
-# 툰지음 (ToonJieum) 3.0.1
+# 툰지음 (ToonJieum) 3.0.2
 
 Wails와 Microsoft WebView2로 기존 화면을 표시하는 Windows 데스크톱 앱입니다. [사용 안내](GUIDE.txt) · [작업실](dist/DesktopPreview.png) · [로그인 화면](dist/DesktopLogin.png)
 
 ## 실행
 
-- 일반 PC용은 `dist/ToonJieum-3.0.1-Windows-x64.zip`, ARM 기반 PC용은 `dist/ToonJieum-3.0.1-Windows-arm64.zip`입니다. 모든 파일을 같은 폴더에 풀고 ToonJieum.exe를 실행합니다.
+- 일반 PC용은 `dist/ToonJieum-3.0.2-Windows-x64.zip`, ARM 기반 PC용은 `dist/ToonJieum-3.0.2-Windows-arm64.zip`입니다. 모든 파일을 같은 폴더에 풀고 ToonJieum.exe를 실행합니다.
 - 이전 버전은 종료한 후 새 폴더에 배포본 전체를 풀어 사용합니다. 앱은 자체 창에서 실행되며 외부 브라우저를 실행하지 않습니다. [WebView2 런타임](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution)이 필요하며, 설치나 업데이트가 필요한 경우 동의 후 설치를 진행합니다.
 - 새로 로그인할 때는 휴대폰이나 PC에서 표시된 OpenAI 주소를 직접 열어 기기 코드를 입력하세요. 기기 인증이 제한된 경우 ‘이 PC에서 인증할 주소 받기’로 같은 PC에서 직접 인증할 수 있습니다. [Codex 관리형 로그인](https://developers.openai.com/codex/app-server/)을 사용하며 계정의 사용량과 권한이 적용됩니다.
 - 첫 실행 때 기존 작품과 계정 폴더의 이름을 각각 `ToonJieum`으로 변경합니다. 대상 폴더가 이미 있으면 그 폴더를 사용하며 두 폴더를 자동으로 합치거나 덮어쓰지 않습니다. 사용자 지정 작업실 이름은 유지됩니다. 작품 저장 위치는 `%APPDATA%\ToonJieum`입니다. 인증과 Codex 생성 파일은 별도의 %LOCALAPPDATA%\ToonJieum\codex 아래에 있습니다. 이 폴더에는 민감한 인증 정보가 있으므로 외부에 공유하지 마세요.
@@ -22,6 +22,7 @@ Wails와 Microsoft WebView2로 기존 화면을 표시하는 Windows 데스크�
 
 - [내 인물 화면](dist/People.png)에서 이름과 설명을 입력하거나 사진을 올리고 ‘인물 생성’을 누르면 정면, 측면, 후면이 나란히 들어간 기준표 한 장을 요청합니다. 설명이나 그림체를 바꾸고 ‘수정 반영’을 누르면 이전 그림을 참고합니다. 새 사진을 올리면 그 사진을 우선합니다.
 - web/people.js는 모든 작품에서 공유하는 인물의 작성 중인 설정, 완성본과 직전 그림을 별도로 관리합니다. 원고 아래 표시된 이름을 누르면 인물 설정을 볼 수 있습니다. 인물 설정을 바꿔도 기존 컷은 그대로 보존됩니다.
+- 내 인물과 아트 디렉터의 참고 사진은 Windows 파일 선택 창에서 고릅니다. 별도 프로세스에서 30MB 및 6,400만 화소 제한을 확인한 뒤 긴 쪽이 최대 1,280픽셀인 PNG로 저장합니다. 선택 취소나 변환 실패 시 기존 사진은 유지됩니다.
 - AI 콘티에는 인물 설명, 작화에는 인물 설명과 기준표를 전달합니다. 사진은 인물 생성·수정에만 전송합니다. 한 컷당 최대 네 명을 참고하며 장면에 이름이 나온 인물을 우선합니다. 같은 이름의 작품별 인물이 있으면 ‘내 인물’의 기준표에 작품별 의상과 색상 설정을 적용합니다.
 - `node tests/people.cjs`로 이름 인식, 사진 제외, 기준표 선택을 검사합니다.
 

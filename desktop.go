@@ -22,6 +22,7 @@ type Desktop struct {
 	calls          sync.Map
 	ready, exiting atomic.Bool
 	onLogin        func(loginChallenge)
+	chooseImage    func() (string, error)
 	chooseFile     func(string, string) (string, error)
 	quit           func()
 }
@@ -36,6 +37,9 @@ func (d *Desktop) Request(key, operation, data string) (any, error) {
 		return nil, errors.New("이미 진행 중인 작업이에요.")
 	}
 	defer d.calls.Delete(key)
+	if operation == "pickReference" {
+		return d.pickReference(ctx)
+	}
 	return d.app.execute(ctx, "/api/"+operation, strings.NewReader(data), d.onLogin)
 }
 func (d *Desktop) Cancel(key string) {

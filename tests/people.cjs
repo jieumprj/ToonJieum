@@ -40,3 +40,42 @@ assert.deepEqual(
 );
 assert.equal(castForStory(people, '', local, '')[0].sheet, 'local');
 console.log('Korean name matching, draft isolation, reference selection and privacy passed');
+
+async function testDesktopPhoto() {
+  const person = { photo: 'a'.repeat(32), draft: { description: '빨간 스카프' } };
+  const elements = {};
+  let pending, result, saves = 0;
+  Object.assign(context, {
+    desktop: {}, db: { people: [person] }, styles: [],
+    $: (id) => (elements[id] ??= {}),
+    task: (_, fn) => (pending = fn(new AbortController().signal)),
+    openPeople() {},
+    save() { saves++; },
+    api: async (path, body) => {
+      assert.equal(path, 'pickReference');
+      assert.equal(JSON.stringify(body), '{}');
+      if (result instanceof Error) throw result;
+      return result;
+    },
+  });
+  vm.runInContext('editingPerson = db.people[0]; initPeople();', context);
+  const upload = (value) => {
+    result = value;
+    elements.personUpload.onclick();
+    return pending;
+  };
+  await upload('');
+  await assert.rejects(upload(Error('damaged file')), /damaged file/);
+  assert.equal(person.photo, 'a'.repeat(32));
+  assert.equal(person.draft.description, '빨간 스카프');
+  assert.equal(saves, 0);
+  await upload('b'.repeat(32));
+  assert.equal(person.photo, result);
+  assert.equal(person.newPhoto, true);
+  assert.equal(saves, 1);
+  console.log('Native photo selection, cancellation, failure and retry passed');
+}
+testDesktopPhoto().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

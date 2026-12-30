@@ -187,6 +187,10 @@ func run() error {
 	return runDesktop(&app{dir: dir, provider: localClient(filepath.Join(cache, appFolder))})
 }
 func main() {
+	// Run the short-lived decoder before opening the workspace or single-instance lock.
+	if len(os.Args) == 2 && os.Args[1] == referenceWorker {
+		os.Exit(convertReference(os.Stdin, os.Stdout))
+	}
 	if err := run(); err != nil {
 		showError(err.Error())
 	}

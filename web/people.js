@@ -218,20 +218,17 @@ function initPeople() {
       updatePeople(firstSave);
     };
   }
-  $('personUpload').onclick = () => $('personFile').click();
-  $('personFile').onchange = () => {
-    const file = $('personFile').files[0];
-    if (!file) return;
-    $('personFile').value = '';
+  bindReferencePicker('personUpload', 'personFile', (file) => {
     task('사진을 준비하고 있어요…', async (signal) => {
       const photo = await importReferenceFile(file, signal);
       signal.throwIfAborted();
+      if (!photo) return;
       editingPerson.photo = photo;
       editingPerson.newPhoto = true;
       await savePerson(true);
       openPeople();
     });
-  };
+  });
   $('personRemove').onclick = () => {
     delete editingPerson.photo;
     editingPerson.newPhoto = false;
