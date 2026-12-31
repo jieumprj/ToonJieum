@@ -30,7 +30,26 @@ func runDesktop(a *app) error {
 	started := make(chan struct{})
 	var ctx context.Context
 	d.onLogin = func(c loginChallenge) { <-started; runtime.EventsEmit(ctx, "toonjieum:login", c) }
-	d.quit = func() { <-started; stop(); runtime.Quit(ctx) }
+	updates := make(chan *pendingUpdate, 1)
+	d.onReady = func() {
+		go func() {
+			<-started
+			updates <- checkUpdates(root, func(event M) { runtime.EventsEmit(ctx, "toonjieum:update", event) })
+		}()
+	}
+	d.quit = func(restart bool) {
+		<-started
+		stop()
+		if d.ready.Load() {
+			if u := <-updates; u != nil {
+				if err := u.start(restart); err != nil {
+					os.RemoveAll(u.stage)
+					showError("업데이트 도구를 시작하지 못해 기존 버전을 유지했어요. 다시 실행해 주세요.")
+				}
+			}
+		}
+		runtime.Quit(ctx)
+	}
 	d.chooseImage = func() (string, error) {
 		<-started
 		return runtime.OpenFileDialog(ctx, runtime.OpenDialogOptions{

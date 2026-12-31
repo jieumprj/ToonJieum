@@ -47,10 +47,10 @@ func TestDesktopLibrary(t *testing.T) {
 		t.Fatal("cancel ignored")
 	}
 	count := 0
-	d.quit = func() { count++ }
+	d.quit = func(bool) { count++ }
 	d.Ready()
-	d.FinishClose()
-	d.FinishClose()
+	d.FinishClose(false)
+	d.FinishClose(false)
 	if !d.ready.Load() || count != 1 {
 		t.Fatal("close")
 	}

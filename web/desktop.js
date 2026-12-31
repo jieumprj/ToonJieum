@@ -67,10 +67,30 @@ function displayLogin({ url, code }) {
 function connectDesktop() {
   window.runtime.EventsOn('toonjieum:login', displayLogin);
   let closing = false;
-  window.runtime.EventsOn('toonjieum:closing', async () => {
+  let dismissed = false;
+  window.runtime.EventsOn('toonjieum:update', ({ state, version, percent }) => {
+    if (closing || (dismissed && state === 'downloading')) return;
+    const ready = state === 'ready';
+    $('updateText').textContent = ready
+      ? '툰지음 ' + version + ' 업데이트가 준비됐어요.'
+      : state === 'failed'
+        ? '업데이트를 준비하지 못했어요. 다음 실행 때 다시 확인해요.'
+        : '툰지음 ' + version + (percent === 100 ? ' 검증 중…' : ' 다운로드 중 · ' + percent + '%');
+    $('updateRestart').hidden = !ready;
+    $('updateLater').textContent = ready ? '종료할 때 적용' : '닫기';
+    $('updateNotice').hidden = false;
+  });
+  $('updateLater').onclick = () => {
+    dismissed = true;
+    $('updateNotice').hidden = true;
+  };
+  $('updateRestart').onclick = () => finish(true);
+  window.runtime.EventsOn('toonjieum:closing', () => finish(false));
+  async function finish(restart) {
     if (closing) return;
     closing = true;
     try {
+      if (restart && (controller || !db)) return;
       if (controller) {
         if (!confirm('진행 중인 작업을 중단하고 툰지음을 닫을까요?')) return;
         controller.abort();
@@ -78,12 +98,12 @@ function connectDesktop() {
       // Drain any pending autosave before letting the native window close.
       document.body.inert = true;
       if (db && pendingSave) await save(true);
-      if (pendingSave && !confirm('저장에 실패했어요. 저장하지 않고 닫을까요?')) return;
-      await desktop.FinishClose();
+      if (pendingSave && (restart || !confirm('저장에 실패했어요. 저장하지 않고 닫을까요?'))) return;
+      await desktop.FinishClose(restart);
     } finally {
       document.body.inert = false;
       closing = false;
     }
-  });
+  }
   desktop.Ready();
 }

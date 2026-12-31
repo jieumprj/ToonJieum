@@ -55,13 +55,24 @@ Wails와 Microsoft WebView2로 기존 화면을 표시하는 Windows 데스크�
 - web/app.js는 원고 버전과 콘티, 코칭, 검토, 순차 작화, 중단 및 재개, 이미지 가져오기와 내보내기를 관리합니다. web/art.js는 연습용 그림을 그리고 web/bubble.js는 말풍선을 그립니다.
 - 포함된 Pretendard는 [OFL](web/OFL.txt), OpenAI Codex는 [Apache 2.0](third_party/Codex-LICENSE.txt) 및 [고지](third_party/Codex-NOTICE.txt)를 참조하세요.
 
+## 자동 업데이트
+
+v0.2부터 시작할 때 [공식 GitHub 릴리즈](https://github.com/jieumprj/ToonJieum/releases/latest)를 확인합니다. v0.1은 [v0.2 설치 안내](releases/v0.2.md)에 따라 한 번 직접 업데이트하세요.
+
+- 새 정식 버전이 있으면 현재 실행 중인 앱과 같은 아키텍처의 ZIP을 백그라운드에서 받습니다. 업데이트 확인에는 작품, 사진, ChatGPT 인증 정보를 사용하지 않습니다.
+- 다운로드가 끝나면 GitHub의 SHA-256, 압축 파일 구성과 실행 파일 아키텍처를 확인합니다. 설치 직전에도 파일이 변경되지 않았는지 검사합니다.
+- **저장 후 다시 시작**을 선택하거나 앱을 정상 종료하면 같은 폴더에 업데이트를 적용합니다. 다운로드 도중 종료하면 다음 실행 때 다시 시도합니다. 앱 폴더에 쓰기 권한과 여유 공간이 필요합니다.
+- 교체 실패 시 이전 파일로 복구합니다. 수동 업데이트가 필요하면 앱을 닫고 최신 ZIP 전체를 쓰기 가능한 새 폴더에 풀어 사용하세요.
+
 ## 릴리즈 관리
 
-- 현재 버전은 [VERSION](VERSION), 버전별 변경 내용은 [releases](releases)에 기록합니다. 첫 공개 버전은 [v0.1](releases/v0.1.md)입니다.
-- 버그 수정은 `0.1.1`, 기능 추가는 `0.2`처럼 올립니다. 이미 공개한 태그와 배포 파일은 유지합니다.
-- 다음 버전을 준비할 때는 `go install github.com/tc-hib/go-winres@v0.3.3`으로 설치한 실행 파일을 PATH에 두고 `./scripts/set-version.sh 0.1.1`을 실행합니다. VERSION과 Windows 제품 정보가 함께 갱신됩니다.
-- `releases/v0.1.1.md`처럼 해당 버전의 변경 내용을 작성하고 `./build.sh`와 화면 테스트를 마친 뒤 변경 사항을 커밋해 main에 푸시합니다.
-- 배포할 커밋에 `git tag -a v0.1.1 -m "툰지음 0.1.1"`로 태그를 만들고 `git push origin v0.1.1`을 실행합니다. [GitHub Actions](https://github.com/jieumprj/ToonJieum/actions/workflows/release.yml)가 태그와 버전을 대조하고 테스트와 빌드를 거쳐 두 ZIP과 SHA256SUMS.txt를 게시합니다. 마지막으로 릴리즈 페이지에서 첨부 파일을 확인합니다.
+- 현재 버전은 [VERSION](VERSION), 버전별 변경 내용은 [releases](releases)에 기록합니다. [v0.2 변경 내용](releases/v0.2.md)을 참고하세요. 첫 공개 버전은 [v0.1](releases/v0.1.md)입니다.
+- 버그 수정은 `0.2.1`, 기능 추가는 `0.3`처럼 올립니다. 이미 공개한 태그와 배포 파일은 유지합니다.
+- 다음 버전을 준비할 때는 `go install github.com/tc-hib/go-winres@v0.3.3`으로 설치한 실행 파일을 PATH에 두고 `./scripts/set-version.sh 0.2.1`을 실행합니다. VERSION과 Windows 제품 정보가 함께 갱신됩니다.
+- `releases/v0.2.1.md`처럼 해당 버전의 변경 내용을 작성하고 `./build.sh`와 화면 테스트를 마친 뒤 변경 사항을 커밋해 main에 푸시합니다.
+- 배포할 커밋에 `git tag -a v0.2.1 -m "툰지음 0.2.1"`로 태그를 만들고 `git push origin v0.2.1`을 실행합니다. [GitHub Actions](https://github.com/jieumprj/ToonJieum/actions/workflows/release.yml)가 태그와 버전을 대조하고 테스트와 빌드를 거쳐 두 ZIP과 SHA256SUMS.txt를 게시합니다. 마지막으로 릴리즈 페이지에서 첨부 파일을 확인합니다.
+
+- [GitHub Releases API](https://docs.github.com/en/rest/releases/releases#get-the-latest-release)가 제공하는 ZIP의 SHA-256 검증값과 `update.go`의 파일 목록이 필요합니다. 기존 클라이언트와 호환되도록 압축 파일 이름과 내부 경로를 유지합니다. main 푸시와 태그 푸시 모두 Windows에서 교체와 복구를 테스트하며, 태그 푸시만 배포합니다.
 
 ## 빌드와 테스트
 

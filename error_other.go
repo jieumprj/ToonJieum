@@ -12,6 +12,7 @@ import (
 	"time"
 )
 
+func prepareLaunch() bool       { return true }
 func showError(message string)  { log.Fatal(message) }
 func hideConsole(cmd *exec.Cmd) {}
 

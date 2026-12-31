@@ -24,7 +24,8 @@ type Desktop struct {
 	onLogin        func(loginChallenge)
 	chooseImage    func() (string, error)
 	chooseFile     func(string, string) (string, error)
-	quit           func()
+	onReady        func()
+	quit           func(bool)
 }
 
 func (d *Desktop) Request(key, operation, data string) (any, error) {
@@ -47,10 +48,14 @@ func (d *Desktop) Cancel(key string) {
 		cancel.(context.CancelFunc)()
 	}
 }
-func (d *Desktop) Ready() { d.ready.Store(true) }
-func (d *Desktop) FinishClose() {
+func (d *Desktop) Ready() {
+	if d.ready.CompareAndSwap(false, true) && d.onReady != nil {
+		d.onReady()
+	}
+}
+func (d *Desktop) FinishClose(restart bool) {
 	if d.exiting.CompareAndSwap(false, true) {
-		d.quit()
+		d.quit(restart)
 	}
 }
 

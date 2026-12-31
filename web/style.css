@@ -1397,3 +1397,25 @@ a {
   background: var(--pale);
   user-select: text;
 }
+
+#updateNotice:not([hidden]) {
+  position: fixed;
+  z-index: 5;
+  bottom: 22px;
+  right: var(--pad);
+  max-width: calc(100vw - 2 * var(--pad));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 15px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  box-shadow: 0 8px 28px #151e4126;
+  font-size: 14px;
+  font-weight: 600;
+}
+#updateText {
+  margin-right: 6px;
+}

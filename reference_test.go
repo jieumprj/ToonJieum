@@ -20,6 +20,9 @@ func TestMain(m *testing.M) {
 		main()
 		return
 	}
+	if len(os.Args) == 3 && os.Args[1] == "--apply-update" && !prepareLaunch() {
+		return
+	}
 	os.Exit(m.Run())
 }
 

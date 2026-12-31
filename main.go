@@ -194,6 +194,9 @@ func main() {
 	if len(os.Args) == 2 && os.Args[1] == referenceWorker {
 		os.Exit(convertReference(os.Stdin, os.Stdout))
 	}
+	if !prepareLaunch() {
+		return
+	}
 	if err := run(); err != nil {
 		showError(err.Error())
 	}
