@@ -3,3 +3,4 @@ GUIDE.txt text eol=crlf
 *.png binary
 *.woff2 binary
 *.syso binary
+*.ico binary

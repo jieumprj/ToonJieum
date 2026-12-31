@@ -1,10 +1,10 @@
-# 툰지음 (ToonJieum) 3.0.2
+# 툰지음 (ToonJieum)
 
 Wails와 Microsoft WebView2로 기존 화면을 표시하는 Windows 데스크톱 앱입니다. [사용 안내](GUIDE.txt) · [작업실](dist/DesktopPreview.png) · [로그인 화면](dist/DesktopLogin.png)
 
 ## 실행
 
-- 일반 PC용은 `dist/ToonJieum-3.0.2-Windows-x64.zip`, ARM 기반 PC용은 `dist/ToonJieum-3.0.2-Windows-arm64.zip`입니다. 모든 파일을 같은 폴더에 풀고 ToonJieum.exe를 실행합니다.
+- [최신 릴리즈](https://github.com/jieumprj/ToonJieum/releases/latest)에서 Intel·AMD PC는 `Windows-x64.zip`으로 끝나는 파일을, ARM 기반 PC는 `Windows-arm64.zip`으로 끝나는 파일을 받으세요. 모든 파일을 같은 폴더에 풀고 ToonJieum.exe를 실행합니다.
 - 이전 버전은 종료한 후 새 폴더에 배포본 전체를 풀어 사용합니다. 앱은 자체 창에서 실행되며 외부 브라우저를 실행하지 않습니다. [WebView2 런타임](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution)이 필요하며, 설치나 업데이트가 필요한 경우 동의 후 설치를 진행합니다.
 - 새로 로그인할 때는 휴대폰이나 PC에서 표시된 OpenAI 주소를 직접 열어 기기 코드를 입력하세요. 기기 인증이 제한된 경우 ‘이 PC에서 인증할 주소 받기’로 같은 PC에서 직접 인증할 수 있습니다. [Codex 관리형 로그인](https://developers.openai.com/codex/app-server/)을 사용하며 계정의 사용량과 권한이 적용됩니다.
 - 첫 실행 때 기존 작품과 계정 폴더의 이름을 각각 `ToonJieum`으로 변경합니다. 대상 폴더가 이미 있으면 그 폴더를 사용하며 두 폴더를 자동으로 합치거나 덮어쓰지 않습니다. 사용자 지정 작업실 이름은 유지됩니다. 작품 저장 위치는 `%APPDATA%\ToonJieum`입니다. 인증과 Codex 생성 파일은 별도의 %LOCALAPPDATA%\ToonJieum\codex 아래에 있습니다. 이 폴더에는 민감한 인증 정보가 있으므로 외부에 공유하지 마세요.
@@ -54,6 +54,14 @@ Wails와 Microsoft WebView2로 기존 화면을 표시하는 Windows 데스크�
 - 작업마다 ChatGPT 유형을 다시 확인하고 임시 읽기 전용 스레드를 엽니다. 셸, 웹 검색, 플러그인, 하위 에이전트를 끄고 서버에서 도구 실행을 요청하면 거절합니다. ai.go의 별도 콘티 및 코칭 지시문과 JSON 스키마를 사용합니다. 작화를 시작하기 전에 codex-code-mode-host 실행 파일을 검사합니다. 작화 작업은 내장 이미지 생성 도구를 요청하고 imageGeneration 이벤트의 PNG 또는 Codex 전용 생성 폴더에 저장된 PNG를 읽습니다.
 - web/app.js는 원고 버전과 콘티, 코칭, 검토, 순차 작화, 중단 및 재개, 이미지 가져오기와 내보내기를 관리합니다. web/art.js는 연습용 그림을 그리고 web/bubble.js는 말풍선을 그립니다.
 - 포함된 Pretendard는 [OFL](web/OFL.txt), OpenAI Codex는 [Apache 2.0](third_party/Codex-LICENSE.txt) 및 [고지](third_party/Codex-NOTICE.txt)를 참조하세요.
+
+## 릴리즈 관리
+
+- 현재 버전은 [VERSION](VERSION), 버전별 변경 내용은 [releases](releases)에 기록합니다. 첫 공개 버전은 [v0.1](releases/v0.1.md)입니다.
+- 버그 수정은 `0.1.1`, 기능 추가는 `0.2`처럼 올립니다. 이미 공개한 태그와 배포 파일은 유지합니다.
+- 다음 버전을 준비할 때는 `go install github.com/tc-hib/go-winres@v0.3.3`으로 설치한 실행 파일을 PATH에 두고 `./scripts/set-version.sh 0.1.1`을 실행합니다. VERSION과 Windows 제품 정보가 함께 갱신됩니다.
+- `releases/v0.1.1.md`처럼 해당 버전의 변경 내용을 작성하고 `./build.sh`와 화면 테스트를 마친 뒤 변경 사항을 커밋해 main에 푸시합니다.
+- 배포할 커밋에 `git tag -a v0.1.1 -m "툰지음 0.1.1"`로 태그를 만들고 `git push origin v0.1.1`을 실행합니다. [GitHub Actions](https://github.com/jieumprj/ToonJieum/actions/workflows/release.yml)가 태그와 버전을 대조하고 테스트와 빌드를 거쳐 두 ZIP과 SHA256SUMS.txt를 게시합니다. 마지막으로 릴리즈 페이지에서 첨부 파일을 확인합니다.
 
 ## 빌드와 테스트
 

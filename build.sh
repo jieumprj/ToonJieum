@@ -1,5 +1,7 @@
 #!/bin/sh
 set -eu
+cd "$(dirname "$0")"
+version=$(cat VERSION)
 go test ./...
 go vet ./...
 go mod verify
@@ -23,9 +25,10 @@ build_windows() {
   cp third_party/Codex-*.txt "$runtime/"
   CGO_ENABLED=0 GOOS=windows GOARCH="$1" go vet -tags "desktop,production" ./...
   CGO_ENABLED=0 GOOS=windows GOARCH="$1" go build -tags "desktop,production" -trimpath -ldflags="-s -w -H=windowsgui" -o "$folder/ToonJieum.exe" .
-  cp GUIDE.txt web/OFL.txt third_party/Desktop-LICENSES.txt "$folder/"
+  sed "1s/(ToonJieum)/(ToonJieum) $version/" GUIDE.txt > "$folder/GUIDE.txt"
+  cp web/OFL.txt third_party/Desktop-LICENSES.txt "$folder/"
   test -s "$runtime/bin/codex-code-mode-host.exe"
-  archive="ToonJieum-3.0.2-Windows-$2.zip"
+  archive="ToonJieum-$version-Windows-$2.zip"
   tmp="../.$$.tmp-$2.zip"
   (cd "$folder" && zip -q -X -MM "$tmp" ToonJieum.exe GUIDE.txt OFL.txt Desktop-LICENSES.txt runtime/bin/codex.exe \
     runtime/bin/codex-code-mode-host.exe runtime/codex-package.json runtime/Codex-*.txt runtime/codex-resources/*.exe)
@@ -34,3 +37,4 @@ build_windows() {
 }
 build_windows amd64 x64 a268036769577a16341c3adfa83671ad659d18e955f8293ef803ef8ada7774ed x86_64
 build_windows arm64 arm64 5447ce51ce4c8609e9f662850a57fa13b692d265857ff82937a1d46d490068c7 aarch64
+(cd dist && shasum -a 256 "ToonJieum-$version-Windows-x64.zip" "ToonJieum-$version-Windows-arm64.zip" > SHA256SUMS.txt)

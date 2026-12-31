@@ -20,6 +20,9 @@ import (
 	"time"
 )
 
+//go:embed VERSION
+var appVersion string
+
 //go:embed web/*
 var assets embed.FS
 
