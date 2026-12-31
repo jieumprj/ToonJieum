@@ -1,6 +1,14 @@
 # 툰지음 (ToonJieum)
 
-Wails와 Microsoft WebView2로 기존 화면을 표시하는 Windows 데스크톱 앱입니다. [사용 안내](GUIDE.txt) · [작업실](dist/DesktopPreview.png) · [로그인 화면](dist/DesktopLogin.png)
+**한국어** · [English](README.en.md)
+
+**툰지음은 직접 쓴 시나리오를 웹툰으로 보면서 글쓰기를 연습하는 Windows 앱입니다.** 시나리오 형식을 몰라도 짧은 장면과 대사 몇 줄로 시작할 수 있습니다.
+
+그림체와 컷 수를 고르면 AI가 원고를 컷별로 나누고 그림을 그립니다. 원고와 웹툰을 나란히 보면서 장면의 흐름을 확인하고, 시나리오 코치가 제안한 수정 예시를 바탕으로 대사와 행동을 다듬어 보세요. 완성한 웹툰은 세로형 PNG로 저장할 수 있습니다.
+
+[Windows용 다운로드](https://github.com/jieumprj/ToonJieum/releases/latest) · [사용 안내](GUIDE.txt) · [로그인 화면](dist/DesktopLogin.png)
+
+![툰지음 작업실에서 예제 ‘비 오는 날의 편지’의 원고, 웹툰 네 컷, 시나리오 코칭을 나란히 보는 화면](dist/DesktopPreview.png)
 
 ## 실행
 
@@ -71,7 +79,6 @@ v0.2부터 시작할 때 [공식 GitHub 릴리즈](https://github.com/jieumprj/T
 - 다음 버전을 준비할 때는 `go install github.com/tc-hib/go-winres@v0.3.3`으로 설치한 실행 파일을 PATH에 두고 `./scripts/set-version.sh 0.2.1`을 실행합니다. VERSION과 Windows 제품 정보가 함께 갱신됩니다.
 - `releases/v0.2.1.md`처럼 해당 버전의 변경 내용을 작성하고 `./build.sh`와 화면 테스트를 마친 뒤 변경 사항을 커밋해 main에 푸시합니다.
 - 배포할 커밋에 `git tag -a v0.2.1 -m "툰지음 0.2.1"`로 태그를 만들고 `git push origin v0.2.1`을 실행합니다. [GitHub Actions](https://github.com/jieumprj/ToonJieum/actions/workflows/release.yml)가 태그와 버전을 대조하고 테스트와 빌드를 거쳐 두 ZIP과 SHA256SUMS.txt를 게시합니다. 마지막으로 릴리즈 페이지에서 첨부 파일을 확인합니다.
-
 - [GitHub Releases API](https://docs.github.com/en/rest/releases/releases#get-the-latest-release)가 제공하는 ZIP의 SHA-256 검증값과 `update.go`의 파일 목록이 필요합니다. 기존 클라이언트와 호환되도록 압축 파일 이름과 내부 경로를 유지합니다. main 푸시와 태그 푸시 모두 Windows에서 교체와 복구를 테스트하며, 태그 푸시만 배포합니다.
 
 ## 빌드와 테스트
