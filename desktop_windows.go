@@ -12,6 +12,7 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
 	"github.com/wailsapp/wails/v2/pkg/options/windows"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
+	win "golang.org/x/sys/windows"
 )
 
 func runDesktop(a *app) error {
@@ -34,8 +35,29 @@ func runDesktop(a *app) error {
 		<-started
 		runtime.EventsEmit(ctx, "toonjieum:art", M{"key": key, "stage": stage})
 	}
+	documents, err := win.KnownFolderPath(win.FOLDERID_Documents, 0)
+	if err != nil || documents == "" {
+		home, e := os.UserHomeDir()
+		if e != nil {
+			return e
+		}
+		documents = filepath.Join(home, "Documents")
+	}
+	d.backups = &backupManager{app: a, defaultFolder: filepath.Join(documents, "ToonJieum Backups"),
+		pickFolder: func(start string) (string, error) {
+			<-started
+			return runtime.OpenDirectoryDialog(ctx, runtime.OpenDialogOptions{Title: "백업 폴더 선택", DefaultDirectory: start, CanCreateDirectories: true})
+		},
+		pickZIP: func(start string) (string, error) {
+			<-started
+			return runtime.OpenFileDialog(ctx, runtime.OpenDialogOptions{Title: "툰지음 백업 검사", DefaultDirectory: start, Filters: []runtime.FileFilter{{DisplayName: "툰지음 백업 (*.zip)", Pattern: "*.zip"}}})
+		},
+		notify: func(message string) { <-started; runtime.EventsEmit(ctx, "toonjieum:backup", message) },
+	}
+	backupDone := make(chan struct{})
 	updates := make(chan *pendingUpdate, 1)
 	d.onReady = func() {
+		go d.backups.run(root, backupDone)
 		go func() {
 			<-started
 			updates <- checkUpdates(root, func(event M) { runtime.EventsEmit(ctx, "toonjieum:update", event) })
@@ -45,6 +67,7 @@ func runDesktop(a *app) error {
 		<-started
 		stop()
 		if d.ready.Load() {
+			<-backupDone
 			if u := <-updates; u != nil {
 				if err := u.start(restart); err != nil {
 					os.RemoveAll(u.stage)

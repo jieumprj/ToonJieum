@@ -18,6 +18,7 @@ import (
 // its own Codex process even when the window is closing.
 type Desktop struct {
 	app            *app
+	backups        *backupManager
 	root           context.Context
 	calls          sync.Map
 	ready, exiting atomic.Bool
@@ -39,6 +40,9 @@ func (d *Desktop) Request(key, operation, data string) (any, error) {
 		return nil, errors.New("이미 진행 중인 작업이에요.")
 	}
 	defer d.calls.Delete(key)
+	if operation == "backup" && d.backups != nil {
+		return d.backups.request(ctx, data)
+	}
 	if operation == "pickReference" {
 		return d.pickReference(ctx)
 	}

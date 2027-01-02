@@ -3,7 +3,7 @@ const vm = require('node:vm');
 const fs = require('node:fs');
 const path = require('node:path');
 const context = vm.createContext({});
-for (const file of ['director', 'people']) {
+for (const file of ['director', 'people', 'backup']) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../web/' + file + '.js'), 'utf8'), context);
 }
 const { storyCast, castForStory } = context;
@@ -16,6 +16,11 @@ const people = ['유나', '유나이', '준호', '민', '민수', 'Alex', '나�
   }),
 );
 people.push({ draft: { name: '새봄' } });
+const castBackup = context.linkedPeople([
+  { story: '유나가 걷는다.', history: [{ story: '준호를 만났다.' }] },
+  { story: '유나', plan: { panels: [{ scene: '민수가 웃는다.' }] }, history: [] },
+], people);
+assert.deepEqual(castBackup, [people[0], people[2], people[4]]);
 const names = (text) => Array.from(storyCast(people, text), (c) => c.name);
 assert.deepEqual(names('유나는 준호에게 말했다. “민수야, 유나가 여기 있어!”'), ['유나', '준호', '민수']);
 assert.deepEqual(names('유나영과 김준호. 민수정. Alexei. 새봄. 새 이름.'), []);
