@@ -506,18 +506,27 @@ function castStudio(a, i) {
       };
     $('drawSheet').onclick = () => {
       if (!ch.name.trim()) return artNote('이름을 입력해 주세요.');
-      artTask(
-        '얼굴과 전신 기준표를 그리고 있어요…',
-        async (s) => {
-          ch.candidate = await api(
+      drawingTask({
+        kind: 'sheet',
+        title: ch.name,
+        indices: [0],
+        scene: () => '얼굴과 전신 기준표',
+        generate: async (_, signal, onStage) => {
+          const image = await api(
             'sheet',
             { style: stylePrompt(w.style), direction: { look: a.look, characters: [ch] } },
-            s,
+            signal,
+            onStage,
           );
-          updateArt();
+          signal.throwIfAborted();
+          if (!hasImage(image)) throw Error('완성된 기준표를 받지 못했어요.');
+          ch.candidate = image;
+          w.time = now();
+          artBadge();
+          return image;
         },
-        reopen,
-      );
+        resume: reopen,
+      });
     };
   }
   if (w.plan) $('applyCast').onclick = applyToPanels;
@@ -768,41 +777,42 @@ function editStudio(i) {
     }
     const ids = $('adAll').checked ? selectable : [i];
     const box = region;
-    artTask(
-      '수정안을 준비하고 있어요…',
-      async (signal) => {
-        for (const [n, j] of ids.entries()) {
-          signal.throwIfAborted();
-          progress(j + 1 + '컷 수정안을 만들고 있어요 (' + (n + 1) + ' / ' + ids.length + ')');
-          const reference = await sourceID(j, signal);
-          const edit =
-            request +
-            (box
-              ? ' Only edit this rectangle on a 1024 × 1024 canvas (x,y,width,height from top left) [' +
-                box.join(',') +
-                ']. Keep full canvas and alignment.'
-              : '');
-          let image = await api(
-            'edit',
-            {
-              reference,
-              edit,
-              index: j,
-              style: stylePrompt(w.style),
-              direction: direction(w.plan.panels[j].scene),
-              plan: planForRequest(),
-            },
-            signal,
-          );
-          if (box) image = await localized(j, image, box, signal);
-          panels[j].proposal = { image, request, reference };
-          w.time = now();
-          artBadge();
-          await save(true);
-          if (pendingSave) throw Error('저장을 완료하지 못해 작업을 멈췄어요.');
-        }
+    drawingTask({
+      kind: 'edit',
+      title: w.title,
+      indices: ids,
+      scene: (j) => panels[j].scene,
+      generate: async (j, signal, onStage) => {
+        const reference = await sourceID(j, signal);
+        const edit =
+          request +
+          (box
+            ? ' Only edit this rectangle on a 1024 × 1024 canvas (x,y,width,height from top left) [' +
+              box.join(',') +
+              ']. Keep full canvas and alignment.'
+            : '');
+        let image = await api(
+          'edit',
+          {
+            reference,
+            edit,
+            index: j,
+            style: stylePrompt(w.style),
+            direction: direction(w.plan.panels[j].scene),
+            plan: planForRequest(),
+          },
+          signal,
+          onStage,
+        );
+        if (!hasImage(image)) throw Error('완성된 수정안을 받지 못했어요.');
+        if (box) image = await localized(j, image, box, signal);
+        signal.throwIfAborted();
+        panels[j].proposal = { image, request, reference };
+        w.time = now();
+        artBadge();
+        return image;
       },
-      reopen,
-    );
+      resume: reopen,
+    });
   };
 }

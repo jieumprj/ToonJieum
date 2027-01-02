@@ -30,6 +30,10 @@ func runDesktop(a *app) error {
 	started := make(chan struct{})
 	var ctx context.Context
 	d.onLogin = func(c loginChallenge) { <-started; runtime.EventsEmit(ctx, "toonjieum:login", c) }
+	d.onArt = func(key, stage string) {
+		<-started
+		runtime.EventsEmit(ctx, "toonjieum:art", M{"key": key, "stage": stage})
+	}
 	updates := make(chan *pendingUpdate, 1)
 	d.onReady = func() {
 		go func() {

@@ -1,0 +1,176 @@
+#drawing {
+  background: white;
+  width: min(644px, 94vw);
+  max-height: 94dvh;
+  border-radius: 22px;
+  box-shadow: 0 16px 52px #1b20342b;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+.drawing-body {
+  padding: 26px 32px 0;
+  overflow-y: auto;
+  min-height: 0;
+}
+.draw-top, .draw-row, .draw-foot, .draw-scene, .draw-status, #drawSteps li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.draw-top {
+  font-size: 16px;
+}
+#drawingTitle {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#drawElapsed, #drawItemTime {
+  flex: none;
+  margin-left: auto;
+  font-size: 14px;
+  color: #636b83;
+}
+#drawElapsed::before {
+  content: '';
+  display: inline-block;
+  vertical-align: -2px;
+  height: 14px;
+  width: 14px;
+  margin-right: 6px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  background: linear-gradient(currentColor 0 0) center 25% / 1.5px 40% no-repeat,
+    linear-gradient(currentColor 0 0) 70% 55% / 30% 1.5px no-repeat;
+}
+.draw-row {
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 17px 0 12px;
+}
+#drawHeading {
+  font-size: 24px;
+  letter-spacing: -.045em;
+  word-break: keep-all;
+}
+.draw-count { white-space: nowrap; color: #747d94; font-weight: 500; }
+#drawCount, #drawETA { color: var(--brand); font-weight: 700; }
+#drawBar {
+  display: block;
+  width: 100%;
+  height: 8px;
+  border: none;
+  appearance: none;
+  margin-bottom: 17px;
+}
+#drawBar::-webkit-progress-bar { background: #e9ebf4; border-radius: 12px; }
+#drawBar::-webkit-progress-value { background: var(--brand); border-radius: 12px; transition: width .3s; }
+#drawCards {
+  display: grid;
+  grid-template-columns: repeat(var(--count), minmax(64px, 1fr));
+  position: relative;
+  overflow-x: auto;
+  gap: 9px;
+  margin-bottom: 15px;
+}
+.draw-shot {
+  height: clamp(68px, 10vh, 105px);
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: #f6f7fb;
+  border: 1.5px dashed #c6ccdb;
+}
+.draw-shot b {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  z-index: 1;
+  border-radius: 6px;
+  padding: 3px 6px;
+  background: #e5e8f0;
+  color: #5c637e;
+  font-size: 12px;
+  font-weight: 600;
+}
+.draw-shot img { position: absolute; width: 100%; height: 100%; inset: 0; object-fit: cover; }
+.draw-cell.done .draw-shot { border: 0; }
+.draw-cell.done b { background: #171d39ce; color: white; }
+.draw-cell.active .draw-shot { background: #f1f1ff; border: 2px solid #6465ed; }
+.draw-cell.active b { background: var(--brand); color: white; }
+.draw-cell.active .draw-shot span {
+  margin-top: 8px;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  border: 3px solid #dbdcff;
+  border-top-color: var(--brand);
+  animation: rotate 1s linear infinite;
+}
+.draw-cell:not(.active) .draw-shot span::after { content: '•••'; letter-spacing: 3px; color: #a7adc3; }
+.draw-status { justify-content: center; margin-top: 7px; font-size: 13px; font-weight: 600; color: #737d98; gap: 4px; }
+.draw-cell.done .draw-status { color: #177452; }
+.draw-cell.active .draw-status { color: #5254e9; }
+.draw-cell.failed .draw-status { color: #b63540; }
+.draw-cell.done .draw-status::before { content: '✓'; font-weight: 800; }
+.draw-scene {
+  padding: 13px 14px;
+  border-radius: 10px;
+  background: #f5f6fa;
+  gap: 14px;
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+#drawScene { max-height: 4.5em; overflow-y: auto; }
+.draw-scene b { flex: none; font-size: 14px; color: #5557dc; }
+.draw-detail { font-size: 16px; margin-bottom: 8px; }
+#drawSteps { padding: 0; margin: 0; }
+#drawSteps li { height: 35px; position: relative; gap: 11px; padding: 0 12px; font-size: 14px; font-weight: 540; color: #767f95; }
+#drawSteps i { width: 16px; height: 16px; display: grid; place-items: center; position: relative; background: white; border-radius: 50%; z-index: 1; border: 2px solid #d9dde9; }
+#drawSteps .done { color: var(--ink); }
+#drawSteps .done i { border: 0; background: #d7f5e8; }
+#drawSteps .done i::after { content: ''; width: 7px; height: 4px; border: solid #14855e; border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg); }
+#drawSteps li:not(:last-child)::before { content: ''; position: absolute; left: 19px; top: 25px; width: 2px; height: 20px; background: #e0e5ed; z-index: 1; }
+#drawSteps li.done::before { background: #cbeadf; }
+#drawSteps .active { color: #4548d9; background: #f0f1ff; border-radius: 9px; font-weight: 700; }
+#drawSteps .active i { background: #d7d9ff; border: 0; }
+#drawSteps .active i::before { content: ''; width: 8px; height: 8px; background: #5356ea; border-radius: 50%; }
+#drawSteps em { font-size: 13px; font-weight: 500; font-style: normal; }
+#drawSteps time { margin-left: auto; font-size: 13px; font-weight: 500; color: #777f93; }
+#drawSteps .active time { color: #5356df; }
+#drawMessage { padding: 12px; margin: 8px 0; border-radius: 9px; font-size: 14px; line-height: 1.5; background: #fff6df; color: #805014; }
+#drawMessage.failed, #drawSteps .failed { background: #fff1f1; color: #a52c3d; border-radius: 9px; }
+.draw-foot {
+  padding: 16px 32px 22px;
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  color: #646c83;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.draw-foot div { margin-right: auto; }
+.draw-foot button { flex: none; }
+#drawETA { display: block; }
+@media (max-height: 770px) {
+  .drawing-body { padding: 16px 22px 0; }
+  .draw-row { margin: 9px 0; }
+  #drawHeading { font-size: 21px; }
+  .draw-foot { padding: 10px 22px 14px; margin-top: 6px; }
+  #drawSteps li { height: 31px; }
+  #drawSteps li:not(:last-child)::before { top: 23px; height: 16px; }
+  .draw-scene { padding: 9px 12px; }
+  #drawBar, #drawCards { margin-bottom: 10px; }
+}
+@media (max-width: 520px) {
+  .drawing-body, .draw-foot { padding-inline: 14px; }
+  .draw-foot { flex-wrap: wrap; }
+  .draw-foot div { width: 100%; }
+  #drawSteps em { margin-left: auto; font-size: 12px; }
+  #drawSteps .active time { display: none; }
+  #drawHeading { font-size: 18px; }
+}

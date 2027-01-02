@@ -22,6 +22,7 @@ type Desktop struct {
 	calls          sync.Map
 	ready, exiting atomic.Bool
 	onLogin        func(loginChallenge)
+	onArt          func(key, stage string)
 	chooseImage    func() (string, error)
 	chooseFile     func(string, string) (string, error)
 	onReady        func()
@@ -41,7 +42,11 @@ func (d *Desktop) Request(key, operation, data string) (any, error) {
 	if operation == "pickReference" {
 		return d.pickReference(ctx)
 	}
-	return d.app.execute(ctx, "/api/"+operation, strings.NewReader(data), d.onLogin)
+	return d.app.execute(ctx, "/api/"+operation, strings.NewReader(data), d.onLogin, func(stage string) {
+		if d.onArt != nil && ctx.Err() == nil {
+			d.onArt(key, stage)
+		}
+	})
 }
 func (d *Desktop) Cancel(key string) {
 	if cancel, ok := d.calls.Load(key); ok {

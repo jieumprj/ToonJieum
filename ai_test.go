@@ -52,7 +52,7 @@ func TestOfficialLocalCodex(t *testing.T) {
 
 func TestDrawingRuntimeErrors(t *testing.T) {
 	c := client{home: t.TempDir(), binary: filepath.Join(t.TempDir(), executableName("codex"))}
-	if _, err := c.turn(context.Background(), "", "", nil, nil); err != hostUnavailable {
+	if _, err := c.turn(context.Background(), "", "", nil, nil, nil); err != hostUnavailable {
 		t.Fatal("missing host did not stop drawing before starting Codex", err)
 	}
 	warning := json.RawMessage(`{"threadId":"t","message":"Code Mode is unavailable because code-mode host is disabled. Code mode will fail closed."}`)
@@ -151,5 +151,27 @@ func TestSessionAndLibrary(t *testing.T) {
 	resp := request("load", a.token, "{}").Body.String()
 	if !strings.Contains(resp, "짧은 글") || strings.Contains(resp+string(b), "fake-secret-test") {
 		t.Fatal("incorrect saved data")
+	}
+}
+
+func TestDrawingEvents(t *testing.T) {
+	var events []string
+	o := output{drawing: true, thread: "here", report: func(stage string) { events = append(events, stage) }}
+	send := func(name, data string) {
+		t.Helper()
+		if err := o.event(name, []byte(data)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	send("turn/started", `{"threadId":"other"}`)
+	send("turn/started", `{"threadId":"here"}`)
+	send("item/started", `{"threadId":"here","item":{"type":"agentMessage"}}`)
+	send("item/started", `{"threadId":"other","item":{"type":"imageGeneration"}}`)
+	send("item/started", `{"threadId":"here","item":{"type":"imageGeneration"}}`)
+	send("item/completed", `{"threadId":"here","item":{"type":"imageGeneration","status":"failed"}}`)
+	send("item/completed", `{"threadId":"here","item":{"type":"imageGeneration","result":"private"}}`)
+	send("turn/completed", `{"threadId":"here","turn":{"status":"completed","items":[{"type":"imageGeneration","result":"private"}]}}`)
+	if strings.Join(events, ",") != "accepted,generating,received" {
+		t.Fatal(events)
 	}
 }

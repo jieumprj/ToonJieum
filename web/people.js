@@ -171,25 +171,33 @@ function generatePerson() {
     return;
   }
   if (!connected) return settings(() => toast('연결됐어요. 인물 생성 버튼을 다시 눌러 주세요.'));
-  task('정면 · 측면 · 후면을 함께 그리고 있어요…', async (signal) => {
-    const prior = p.newPhoto ? '' : p.active?.sheet;
-    const sheet = await api(
-      'turnaround',
-      {
-        style: stylePrompt(style),
-        reference: p.photo || '',
-        direction: { characters: [{ name, description, sheet: prior }] },
-      },
-      signal,
-    );
-    signal.throwIfAborted();
-    if (!hasImage(sheet)) throw Error('완성된 인물 그림을 받지 못했어요. 다시 시도해 주세요.');
-    p.previous = p.active;
-    p.active = { name, description, style, sheet };
-    p.newPhoto = false;
-    await savePerson(true);
-    openPeople(p);
-    if (!pendingSave) toast('인물을 저장했어요. 시나리오에 이름을 적어 보세요.');
+  drawingTask({
+    kind: 'turnaround',
+    title: name,
+    indices: [0],
+    scene: () => '정면 · 측면 · 후면 기준표',
+    generate: async (_, signal, onStage) => {
+      const prior = p.newPhoto ? '' : p.active?.sheet;
+      const sheet = await api(
+        'turnaround',
+        {
+          style: stylePrompt(style),
+          reference: p.photo || '',
+          direction: { characters: [{ name, description, sheet: prior }] },
+        },
+        signal,
+        onStage,
+      );
+      signal.throwIfAborted();
+      if (!hasImage(sheet)) throw Error('완성된 인물 그림을 받지 못했어요. 다시 시도해 주세요.');
+      p.previous = p.active;
+      p.active = { name, description, style, sheet };
+      p.newPhoto = false;
+      if (!db.people.includes(p)) db.people.unshift(p);
+      return sheet;
+    },
+    complete: () => toast('인물을 저장했어요. 시나리오에 이름을 적어 보세요.'),
+    resume: () => openPeople(p),
   });
 }
 function initPeople() {

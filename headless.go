@@ -54,7 +54,7 @@ func (a *headless) handler() http.Handler {
 			<-r.Context().Done()
 			return
 		}
-		val, err := a.execute(r.Context(), path, r.Body, nil)
+		val, err := a.execute(r.Context(), path, r.Body, nil, nil)
 		if err != nil {
 			w.WriteHeader(400)
 			val = M{"error": err.Error()}

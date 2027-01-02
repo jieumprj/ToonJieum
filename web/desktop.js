@@ -2,9 +2,12 @@
 // Production builds use Wails bindings. Only the non-Windows UI test host
 // provides a loopback token instead.
 const desktop = window.go?.main?.Desktop;
-async function desktopRequest(path, data, signal) {
+async function desktopRequest(path, data, signal, onStage) {
   signal?.throwIfAborted();
   const key = crypto.randomUUID();
+  const unsubscribe = onStage && window.runtime.EventsOn('toonjieum:art', (event) => {
+    if (event.key === key && !signal?.aborted) onStage(event.stage);
+  });
   const cancel = () => desktop.Cancel(key).catch(() => {});
   signal?.addEventListener('abort', cancel, { once: true });
   try {
@@ -15,6 +18,7 @@ async function desktopRequest(path, data, signal) {
     signal?.throwIfAborted();
     throw e instanceof Error ? e : Error(String(e));
   } finally {
+    unsubscribe?.();
     signal?.removeEventListener('abort', cancel);
   }
 }

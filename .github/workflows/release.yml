@@ -47,6 +47,7 @@ jobs:
         run: |
           node tests/people.cjs
           node tests/bubble.cjs
+          node tests/drawing.cjs
           ./build.sh
           cd dist
           shasum -a 256 -c SHA256SUMS.txt

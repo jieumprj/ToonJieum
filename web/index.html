@@ -13,6 +13,8 @@
     <link rel="stylesheet" href="people.css" />
     <script defer src="people.js"></script>
     <script defer src="desktop.js"></script>
+    <link rel="stylesheet" href="drawing.css" />
+    <script defer src="drawing.js"></script>
     <script defer src="app.js"></script>
   </head>
   <body>
@@ -207,7 +209,8 @@
     </aside>
     <div id="toast" role="status" hidden></div>
     <div id="progress" hidden>
-      <div>
+      <section id="drawing" role="dialog" aria-modal="true" aria-labelledby="drawHeading" hidden></section>
+      <div id="basicProgress">
         <span class="spin"></span>
         <div>
           <strong id="job"></strong>

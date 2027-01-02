@@ -171,7 +171,7 @@ func (r artRequest) prepare(op string) (string, []string, error) {
 	}
 	return prompt + string(data), refs, nil
 }
-func (a *app) illustrate(ctx context.Context, op string, r artRequest) (string, error) {
+func (a *app) illustrate(ctx context.Context, op string, r artRequest, report artProgress) (string, error) {
 	prompt, ids, err := r.prepare(op)
 	if err != nil {
 		return "", err
@@ -192,7 +192,7 @@ func (a *app) illustrate(ctx context.Context, op string, r artRequest) (string, 
 	if len(refs) > 0 {
 		instructions += fmt.Sprintf(" Use num_last_images_to_include=%d. Include every attached image in the order provided.", len(refs))
 	}
-	result, err := a.provider.turn(ctx, instructions, prompt, nil, refs)
+	result, err := a.provider.turn(ctx, instructions, prompt, nil, refs, report)
 	if err != nil {
 		return "", err
 	}
@@ -203,5 +203,6 @@ func (a *app) illustrate(ctx context.Context, op string, r artRequest) (string, 
 	if err != nil {
 		return "", err
 	}
+	report.send("saving")
 	return a.storeImage(img)
 }

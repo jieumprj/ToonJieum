@@ -18,6 +18,14 @@
 - 첫 실행 때 기존 작품과 계정 폴더의 이름을 각각 `ToonJieum`으로 변경합니다. 대상 폴더가 이미 있으면 그 폴더를 사용하며 두 폴더를 자동으로 합치거나 덮어쓰지 않습니다. 사용자 지정 작업실 이름은 유지됩니다. 작품 저장 위치는 `%APPDATA%\ToonJieum`입니다. 인증과 Codex 생성 파일은 별도의 %LOCALAPPDATA%\ToonJieum\codex 아래에 있습니다. 이 폴더에는 민감한 인증 정보가 있으므로 외부에 공유하지 마세요.
 - 그림 생성이 지원되지 않으면 컷 편집에서 ‘그림 요청문 복사’와 ‘그림 가져오기’를 쓸 수 있습니다. 기본 연습 모드는 오프라인에서 동작합니다.
 
+## 작화 진행 상태
+
+[진행 화면 예시](dist/DrawingProgress.png)에서 전체 경과 시간, 저장한 컷의 미리보기, 현재 장면과 컷별 진행 단계를 확인할 수 있습니다. 진행 막대는 이번 작업에서 저장까지 마친 컷의 비율입니다. 여러 컷을 요청하면 첫 컷 저장 후 평균 소요 시간으로 남은 시간을 추정합니다.
+
+- 같은 단계가 90초 이상 이어지면 지연 안내가 표시됩니다. 한 컷의 Codex 요청은 최대 8분간 기다립니다.
+- 실패한 컷부터 **다시 시도**하거나 **중단**할 수 있습니다. 작품 정보만 저장하지 못했다면 **저장 다시 시도**로 그림을 새로 생성하지 않고 복구할 수 있습니다.
+- 한 컷 다시 그리기, 아트 디렉터 수정안과 인물 기준표 생성도 진행 단계를 표시합니다. 한 장 내부의 완성률은 제공되지 않습니다.
+
 ## 웹툰 다운로드
 
 미리보기 아래 ‘웹툰 다운로드’ 또는 ‘내 작품’의 ‘다운로드’를 누르면 각 작품의 제목, 모든 컷, 말풍선과 내레이션이 세로형 PNG 한 장으로 저장됩니다. 미완성 컷은 현재 미리보기의 연습 그림을 사용합니다. 다운로드는 로그인 없이 로컬에서 처리하며 Windows 저장 창에서 위치를 선택합니다. 기존 ‘내보내기’에서 웹툰 PNG와 원고 TXT도 받을 수 있습니다.
@@ -74,11 +82,11 @@ v0.2부터 시작할 때 [공식 GitHub 릴리즈](https://github.com/jieumprj/T
 
 ## 릴리즈 관리
 
-- 현재 버전은 [VERSION](VERSION), 버전별 변경 내용은 [releases](releases)에 기록합니다. [v0.2 변경 내용](releases/v0.2.md)을 참고하세요. 첫 공개 버전은 [v0.1](releases/v0.1.md)입니다.
-- 버그 수정은 `0.2.1`, 기능 추가는 `0.3`처럼 올립니다. 이미 공개한 태그와 배포 파일은 유지합니다.
-- 다음 버전을 준비할 때는 `go install github.com/tc-hib/go-winres@v0.3.3`으로 설치한 실행 파일을 PATH에 두고 `./scripts/set-version.sh 0.2.1`을 실행합니다. VERSION과 Windows 제품 정보가 함께 갱신됩니다.
-- `releases/v0.2.1.md`처럼 해당 버전의 변경 내용을 작성하고 `./build.sh`와 화면 테스트를 마친 뒤 변경 사항을 커밋해 main에 푸시합니다.
-- 배포할 커밋에 `git tag -a v0.2.1 -m "툰지음 0.2.1"`로 태그를 만들고 `git push origin v0.2.1`을 실행합니다. [GitHub Actions](https://github.com/jieumprj/ToonJieum/actions/workflows/release.yml)가 태그와 버전을 대조하고 테스트와 빌드를 거쳐 두 ZIP과 SHA256SUMS.txt를 게시합니다. 마지막으로 릴리즈 페이지에서 첨부 파일을 확인합니다.
+- 현재 버전은 [VERSION](VERSION), 버전별 변경 내용은 [releases](releases)에 기록합니다. [v0.3 변경 내용](releases/v0.3.md)을 참고하세요. 첫 공개 버전은 [v0.1](releases/v0.1.md)입니다.
+- 버그 수정은 `0.3.1`, 기능 추가는 `0.4`처럼 올립니다. 이미 공개한 태그와 배포 파일은 유지합니다.
+- 다음 버전을 준비할 때는 `go install github.com/tc-hib/go-winres@v0.3.3`으로 설치한 실행 파일을 PATH에 두고 `./scripts/set-version.sh 0.3.1`을 실행합니다. VERSION과 Windows 제품 정보가 함께 갱신됩니다.
+- `releases/v0.3.1.md`처럼 해당 버전의 변경 내용을 작성하고 `./build.sh`와 화면 테스트를 마친 뒤 변경 사항을 커밋해 main에 푸시합니다.
+- 배포할 커밋에 `git tag -a v0.3.1 -m "툰지음 0.3.1"`로 태그를 만들고 `git push origin v0.3.1`을 실행합니다. [GitHub Actions](https://github.com/jieumprj/ToonJieum/actions/workflows/release.yml)가 태그와 버전을 대조하고 테스트와 빌드를 거쳐 두 ZIP과 SHA256SUMS.txt를 게시합니다. 마지막으로 릴리즈 페이지에서 첨부 파일을 확인합니다.
 - [GitHub Releases API](https://docs.github.com/en/rest/releases/releases#get-the-latest-release)가 제공하는 ZIP의 SHA-256 검증값과 `update.go`의 파일 목록이 필요합니다. 기존 클라이언트와 호환되도록 압축 파일 이름과 내부 경로를 유지합니다. main 푸시와 태그 푸시 모두 Windows에서 교체와 복구를 테스트하며, 태그 푸시만 배포합니다.
 
 ## 빌드와 테스트

@@ -22,6 +22,14 @@ The app interface is in Korean. This guide includes the Korean labels for key co
 
 Projects live in `%APPDATA%\ToonJieum`. On first launch, ToonJieum renames older project and account folders if the destination does not exist. It preserves your custom workspace name and never merges or overwrites existing folders. Authentication data and Codex-generated files live in `%LOCALAPPDATA%\ToonJieum\codex`. **Keep this folder private. It contains sign-in credentials.**
 
+## Drawing progress
+
+The [progress screen](dist/DrawingProgress.png) shows saved thumbnails, the current scene, elapsed time, and the latest reported stage. The bar counts saved panels in the current batch. For multiple panels, the app estimates time remaining from the average duration of finished panels. Codex does not provide a percentage for an individual image.
+
+- After 90 seconds without a stage change, a notice appears. Each Codex drawing request has an eight-minute timeout.
+- Retry (**다시 시도**) from the failed panel or stop (**중단**) and keep saved panels. If only the library write failed, **저장 다시 시도** retries that write without a new generation.
+- Progress also appears for single-panel redraws, Art Director revisions, and character sheets.
+
 ## Downloading a webtoon
 
 Select **웹툰 다운로드** under the preview or **다운로드** in My Works (**내 작품**). The vertical PNG includes the title, all panels, dialogue, and narration. Unfinished panels use the practice artwork visible in the preview. Export runs locally without sign-in. Choose a destination in the Windows save dialog. The **내보내기** menu also exports the comic as PNG or the script as TXT.
@@ -75,11 +83,11 @@ Starting with v0.2, ToonJieum checks [GitHub Releases](https://github.com/jieump
 
 ## Release management
 
-The current version is in [VERSION](VERSION). See the [release notes](releases) for [v0.1](releases/v0.1.md) and [v0.2](releases/v0.2.md). Use patch numbers for fixes and minor versions for features. Preserve existing public tags and assets.
+The current version is in [VERSION](VERSION). See the [release notes](releases) for [v0.1](releases/v0.1.md), [v0.2](releases/v0.2.md), and [v0.3](releases/v0.3.md). Use patch numbers for fixes and minor versions for features. Preserve existing public tags and assets.
 
-1. Install `go install github.com/tc-hib/go-winres@v0.3.3` and put the resulting binary on your PATH. Run `./scripts/set-version.sh 0.2.1` to update the version and Windows resources.
-2. Write `releases/v0.2.1.md`, run `./build.sh`, test the UI, commit, and push to `main`.
-3. Tag the release commit with `git tag -a v0.2.1 -m "ToonJieum 0.2.1"` and run `git push origin v0.2.1`. [GitHub Actions](https://github.com/jieumprj/ToonJieum/actions/workflows/release.yml) tests Windows updates on main and version tags. Only tags publish releases. Check both ZIPs and `SHA256SUMS.txt` on the release page.
+1. Install `go install github.com/tc-hib/go-winres@v0.3.3` and put the resulting binary on your PATH. Run `./scripts/set-version.sh 0.3.1` to update the version and Windows resources.
+2. Write `releases/v0.3.1.md`, run `./build.sh`, test the UI, commit, and push to `main`.
+3. Tag the release commit with `git tag -a v0.3.1 -m "ToonJieum 0.3.1"` and run `git push origin v0.3.1`. [GitHub Actions](https://github.com/jieumprj/ToonJieum/actions/workflows/release.yml) tests Windows updates on main and version tags. Only tags publish releases. Check both ZIPs and `SHA256SUMS.txt` on the release page.
 
 Keep the archive names and paths compatible with the list in `update.go`. The updater requires a SHA-256 digest from the [GitHub Releases API](https://docs.github.com/en/rest/releases/releases#get-the-latest-release).
 

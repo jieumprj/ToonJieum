@@ -93,8 +93,8 @@ function error(e) {
   );
   $('ok').onclick = close;
 }
-async function api(path, data = {}, signal) {
-  if (desktop) return desktopRequest(path, data, signal);
+async function api(path, data = {}, signal, onStage) {
+  if (desktop) return desktopRequest(path, data, signal, onStage);
   if (!token) throw Error('화면을 연결하지 못했어요. ToonJieum.exe를 다시 실행해 주세요.');
   let res;
   try {
@@ -114,7 +114,7 @@ async function api(path, data = {}, signal) {
   return val;
 }
 let pendingSave = false;
-function save(immediate = false) {
+function save(immediate = false, quiet = false) {
   pendingSave = true;
   clearTimeout(saveTimer);
   const seq = ++version;
@@ -131,6 +131,7 @@ function save(immediate = false) {
       })
       .catch((e) => {
         $('saved').lastElementChild.textContent = '저장 실패';
+        if (quiet) return e;
         error(e);
       });
     return queue;
@@ -881,10 +882,12 @@ function draw(indices) {
     settings(editPlan);
     return;
   }
-  task('그림을 준비하고 있어요…', async (signal) => {
-    for (const [j, i] of indices.entries()) {
-      signal.throwIfAborted();
-      progress(i + 1 + '컷을 그리고 있어요 (' + (j + 1) + ' / ' + indices.length + ')');
+  return drawingTask({
+    kind: 'draw',
+    title: w.title,
+    indices,
+    scene: (i) => w.plan.panels[i].scene,
+    generate: async (i, signal, onStage) => {
       const reference =
         w.plan.panels.find((p, k) => k !== i && p.image && p.image !== 'rain' && !p.outdated)?.image ||
         '';
@@ -898,7 +901,10 @@ function draw(indices) {
           reference,
         },
         signal,
+        onStage,
       );
+      signal.throwIfAborted();
+      if (!hasImage(image)) throw Error('완성된 그림을 받지 못했어요.');
       const p = w.plan.panels[i];
       rememberPanel(p);
       p.image = image;
@@ -909,15 +915,13 @@ function draw(indices) {
           ? '편집본'
           : 'AI 웹툰'
         : 'AI 콘티';
-      if (indices.length === w.plan.panels.length && j === indices.length - 1) w.madeStyle = w.style;
+      if (indices.length === w.plan.panels.length && i === indices.at(-1)) w.madeStyle = w.style;
       w.time = now();
       renderComic();
       meta();
-      await save(true);
-      if (pendingSave)
-        throw Error('저장에 실패해 그림 생성을 멈췄어요. 디스크 공간과 권한을 확인해 주세요.');
-    }
-    toast('그림을 완성했어요.');
+      return image;
+    },
+    complete: () => toast('그림을 완성했어요.'),
   });
 }
 function editPlan() {

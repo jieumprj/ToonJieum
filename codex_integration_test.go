@@ -105,9 +105,13 @@ http_headers.X-OpenAI-Actor-Authorization = "local-test-fixture"
 	for j := range refs {
 		refs[j] = fixture.Bytes()
 	}
-	o, err := s.runTurn("Local drawing test.", "local test", nil, refs)
+	var stages []string
+	o, err := s.runTurn("Local drawing test.", "local test", nil, refs, func(stage string) { stages = append(stages, stage) })
 	if err != nil {
 		t.Fatal(err)
+	}
+	if strings.Join(stages, ",") != "accepted,generating,received" {
+		t.Fatalf("unexpected stages: %v", stages)
 	}
 	data, err := c.imageData(o.image)
 	if err != nil || images.Load() != 1 || !bytes.Equal(data, fixture.Bytes()) {

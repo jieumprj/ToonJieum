@@ -1,6 +1,7 @@
 # Build output. Keep only the screenshots linked from README.md.
 /dist/*
 !/dist/DesktopPreview.png
+!/dist/DrawingProgress.png
 !/dist/DesktopLogin.png
 !/dist/People.png
 !/dist/Bubble.png

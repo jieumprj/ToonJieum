@@ -63,7 +63,7 @@ func writeFile(path string, data []byte) error {
 	}
 	return os.Rename(temp.Name(), path)
 }
-func (a *app) execute(parent context.Context, path string, body io.Reader, loginPrompt func(loginChallenge)) (any, error) {
+func (a *app) execute(parent context.Context, path string, body io.Reader, loginPrompt func(loginChallenge), report artProgress) (any, error) {
 	var in struct {
 		Image []byte
 		Data  json.RawMessage
@@ -150,7 +150,11 @@ func (a *app) execute(parent context.Context, path string, body io.Reader, login
 		}
 		return provider.cast(ctx, in.Story, in.Count, in.Direction)
 	case "/api/draw", "/api/edit", "/api/sheet", "/api/turnaround":
-		return a.illustrate(ctx, path, in.artRequest)
+		image, err := a.illustrate(ctx, path, in.artRequest, report)
+		if err != nil && ctx.Err() == context.DeadlineExceeded {
+			return nil, errors.New("한 장의 응답 대기 시간(8분)을 넘겼어요. 연결 상태를 확인한 뒤 다시 시도해 주세요.")
+		}
+		return image, err
 	}
 	return nil, errors.New("알 수 없는 요청입니다.")
 }

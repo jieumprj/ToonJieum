@@ -33,7 +33,7 @@ func object(keys ...string) M {
 }
 func (c client) structured(ctx context.Context, instructions string, input M, schema M, out any, refs ...[]byte) error {
 	data, _ := json.Marshal(input)
-	result, err := c.turn(ctx, instructions+" 모든 문장은 자연스러운 한국어로 쓰고 도구를 호출하지 말고 요청한 JSON 결과만 반환한다.", string(data), schema, refs)
+	result, err := c.turn(ctx, instructions+" 모든 문장은 자연스러운 한국어로 쓰고 도구를 호출하지 말고 요청한 JSON 결과만 반환한다.", string(data), schema, refs, nil)
 	if err != nil {
 		return err
 	}
