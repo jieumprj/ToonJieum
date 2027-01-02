@@ -1,0 +1,98 @@
+.backupTabs, .backupScopes {
+  display: flex;
+  gap: 6px;
+}
+.backupTabs {
+  padding: 4px;
+  border-radius: 12px;
+  background: #f1f3f9;
+}
+.backupTabs button, .backupScopes button {
+  flex: 1;
+  font-size: 14px;
+  padding: 10px 4px;
+  color: var(--muted);
+}
+.backupTabs [aria-pressed="true"] {
+  color: var(--brand);
+  background: white;
+  box-shadow: 0 2px 6px #20286114;
+}
+.backupFolder, .backupReport {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 14px;
+  margin: 18px 0;
+}
+.backupFolder div { min-width: 0; }
+.backupFolder p, #lastAuto { user-select: text; font-size: 13px; }
+.backupFolder button { flex: none; }
+.backupScopes { margin: 12px 0; }
+.backupScopes button { border: 1px solid var(--line); }
+.backupScopes [aria-pressed="true"] {
+  border-color: var(--brand);
+  color: var(--brand);
+  background: #f3f3ff;
+}
+.backupList {
+  max-height: 142px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.backupList label, label.backupCheck {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  line-height: 1.55;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.backupList label { margin: 0; padding: 9px 12px; }
+.backupList label:hover { background: #f7f8fc; }
+#backupPanel input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 3px 0 0;
+  flex: none;
+  accent-color: var(--brand);
+}
+#backupSummary, #inspectBackup { margin-top: 14px; }
+.backupReport {
+  display: grid;
+  gap: 7px;
+  background: #effaf6;
+  border-color: #cbece1;
+}
+.backupReport strong { display: flex; align-items: center; gap: 6px; color: #14785c; }
+#autoHours {
+  padding: 10px;
+  margin-bottom: 12px;
+  width: 100%;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  font: inherit;
+}
+p.backupWarn { color: #ab3b35; margin-bottom: 12px; }
+@media (max-width: 1240px) {
+  .bar { gap: 10px; }
+  .bar nav { margin-left: 0; gap: 0; }
+}
+@media (min-width: 771px) and (max-width: 940px) {
+  .bar { gap: 6px; }
+  .bar nav button { padding-inline: 5px; font-size: 14px; }
+  .bar nav i, #backup i { display: none; }
+}
+@media (max-height: 640px) {
+  #modalBody:has(#backupPanel) { padding: 15px 20px; }
+  #modalBody:has(#backupPanel) .dialogHead { margin-bottom: 8px; }
+  .backupFolder, .backupReport { margin: 10px 0; padding: 9px 12px; }
+  .backupScopes, label.backupCheck { margin: 8px 0; }
+  #backupPanel .actions, #backupSummary { margin-top: 8px; }
+  .backupList { max-height: 90px; }
+}

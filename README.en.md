@@ -22,6 +22,14 @@ The app interface is in Korean. This guide includes the Korean labels for key co
 
 Projects live in `%APPDATA%\ToonJieum`. On first launch, ToonJieum renames older project and account folders if the destination does not exist. It preserves your custom workspace name and never merges or overwrites existing folders. Authentication data and Codex-generated files live in `%LOCALAPPDATA%\ToonJieum\codex`. **Keep this folder private. It contains sign-in credentials.**
 
+## Backup and restore
+
+- Before removing the app, use **백업 → 전체 작업실 → ZIP 백업 만들기**. A full backup includes scripts, panels, speech bubbles, revision history, character sheets, attached photos, style presets, and the workspace name. The default folder is `ToonJieum Backups` under Windows Documents. **폴더 변경** changes the destination for future files.
+- **작품 선택** saves selected projects and optionally their linked characters. **내 인물** saves all or selected characters. ZIPs exclude login credentials and machine-specific backup settings. They are unencrypted, so store them privately.
+- Choose **검사 및 복원 → ZIP 선택 및 검사** to check the file list, SHA-256 hashes, and PNGs. Only open backups you trust. Review the counts, check the confirmation box, then click **복원하기**. A full restore replaces the workspace. Partial restores update matching IDs and add missing records. Rename unrelated characters with conflicting names first.
+- Each restore first saves the current workspace as a verified `ToonJieum-before-restore-…zip`. If this fails, the restore stops. To undo a restore, select this ZIP.
+- **자동 백업** defaults to off. Choose hourly, daily, or weekly to back up changed data while the app is open. Overdue backups are checked at startup. Old ZIPs are retained.
+
 ## Drawing progress
 
 The [progress screen](dist/DrawingProgress.png) shows saved thumbnails, the current scene, elapsed time, and the latest reported stage. The bar counts saved panels in the current batch. For multiple panels, the app estimates time remaining from the average duration of finished panels. Codex does not provide a percentage for an individual image.
@@ -83,11 +91,11 @@ Starting with v0.2, ToonJieum checks [GitHub Releases](https://github.com/jieump
 
 ## Release management
 
-The current version is in [VERSION](VERSION). See the [release notes](releases) for [v0.1](releases/v0.1.md), [v0.2](releases/v0.2.md), and [v0.3](releases/v0.3.md). Use patch numbers for fixes and minor versions for features. Preserve existing public tags and assets.
+The current version is in [VERSION](VERSION). See the [release notes](releases) for [v0.1](releases/v0.1.md), [v0.2](releases/v0.2.md), [v0.3](releases/v0.3.md), and [v0.4](releases/v0.4.md). Use patch numbers for fixes and minor versions for features. Preserve existing public tags and assets.
 
-1. Install `go install github.com/tc-hib/go-winres@v0.3.3` and put the resulting binary on your PATH. Run `./scripts/set-version.sh 0.3.1` to update the version and Windows resources.
-2. Write `releases/v0.3.1.md`, run `./build.sh`, test the UI, commit, and push to `main`.
-3. Tag the release commit with `git tag -a v0.3.1 -m "ToonJieum 0.3.1"` and run `git push origin v0.3.1`. [GitHub Actions](https://github.com/jieumprj/ToonJieum/actions/workflows/release.yml) tests Windows updates on main and version tags. Only tags publish releases. Check both ZIPs and `SHA256SUMS.txt` on the release page.
+1. Install `go install github.com/tc-hib/go-winres@v0.3.3` and put the resulting binary on your PATH. Run `./scripts/set-version.sh 0.4.1` to update the version and Windows resources.
+2. Write `releases/v0.4.1.md`, run `./build.sh`, test the UI, commit to a feature branch, and merge through a pull request.
+3. Tag the release commit with `git tag -a v0.4.1 -m "ToonJieum 0.4.1"` and run `git push origin v0.4.1`. [GitHub Actions](https://github.com/jieumprj/ToonJieum/actions/workflows/release.yml) tests Windows updates on main and version tags. Only tags publish releases. Check both ZIPs and `SHA256SUMS.txt` on the release page.
 
 Keep the archive names and paths compatible with the list in `update.go`. The updater requires a SHA-256 digest from the [GitHub Releases API](https://docs.github.com/en/rest/releases/releases#get-the-latest-release).
 

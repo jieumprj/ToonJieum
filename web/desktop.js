@@ -70,6 +70,7 @@ function displayLogin({ url, code }) {
 
 function connectDesktop() {
   window.runtime.EventsOn('toonjieum:login', displayLogin);
+  window.runtime.EventsOn('toonjieum:backup', toast);
   let closing = false;
   let dismissed = false;
   window.runtime.EventsOn('toonjieum:update', ({ state, version, percent }) => {
@@ -91,7 +92,7 @@ function connectDesktop() {
   $('updateRestart').onclick = () => finish(true);
   window.runtime.EventsOn('toonjieum:closing', () => finish(false));
   async function finish(restart) {
-    if (closing) return;
+    if (closing || backupRunning) return;
     closing = true;
     try {
       if (restart && (controller || !db)) return;
